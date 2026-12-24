@@ -7,7 +7,7 @@ export const HIPS = 0, HEAD = 1, HANDS = [2, 3], FEET = [4, 5], TAIL = 6, CHEST 
 // Colors by number: every person has their own list.
 export const C = { skin: 0, hair: 1, top: 2, top2: 3, pants: 4, pants2: 5, shoe: 6, sole: 7, hat: 8, hat2: 9, dark: 10, extra: 11, white: 12, eye: 13, steel: 14, gold: 15, shoe2: 16, gum: 17, face: 18 };
 // What the shader should draw on a part.
-export const F = { face: 1, top: 2, hair: 3, knit: 4, nose: 5, denim: 6, sleeve: 7, puff: 8, shoe: 9, lens: 10, badge: 11, fuzz: 12, cord: 13, mesh: 14, cloth: 15, check: 16 };
+export const F = { face: 1, top: 2, hair: 3, knit: 4, nose: 5, denim: 6, sleeve: 7, puff: 8, shoe: 9, lens: 10, badge: 11, fuzz: 12, cord: 13, mesh: 14, cloth: 15, check: 16, lining: 17 };
 
 const M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), E = new THREE.Euler(), A = new THREE.Vector3(), B = new THREE.Vector3(), NM = new THREE.Matrix3();
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };

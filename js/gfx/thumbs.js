@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U } from './shared.js';
 import { Person, ITEMS } from './person.js';
+import { coat } from './versions.js';
 import { Pose } from '../skate/pose.js';
 import { Ghost } from '../skate/ghost.js';
 
@@ -16,13 +17,14 @@ const DOLL = { hair: 'short', hairC: '#4a2f27', hat: 'none', hatC: '#e99e54', ha
 export class Thumbs {
   constructor(stage) { this.st = stage; this.done = new Map(); this.todo = []; }
   // A canvas that gets its photo as soon as it is ready
-  get(k, v, L, w) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const key = [k, v, L.skin, k === 'hair' || k === 'hat' || k === 'look' ? L.hairC : ''].join(), im = this.done.get(key); if (im) cv.getContext('2d').drawImage(im, 0, 0); else { const t = this.todo.find((q) => q.key === key); if (t) t.cv.push(cv); else this.todo.push({ key, k, v, w, skin: L.skin, hairC: L.hairC, cv: [cv] }); } return cv; }
+  // i = which version. For a whole look: the versions of its things
+  get(k, v, L, w, i = 0) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const key = [k, v, w ? '' : i, L.skin, k === 'hair' || k === 'hat' || k === 'look' ? L.hairC : ''].join(), im = this.done.get(key); if (im) cv.getContext('2d').drawImage(im, 0, 0); else { const t = this.todo.find((q) => q.key === key); if (t) t.cv.push(cv); else this.todo.push({ key, k, v, w, i, skin: L.skin, hairC: L.hairC, cv: [cv] }); } return cv; }
   // Take the next photos. Pictures nobody can see any more are left out
   step(n = 1) { this.todo = this.todo.filter((t) => t.cv.some((c) => c.isConnected)); while (n-- > 0 && this.todo.length) { const t = this.todo.shift(), im = this.shoot(t); this.done.set(t.key, im); for (const c of t.cv) c.getContext('2d').drawImage(im, 0, 0); } }
   look(t) {
-    if (t.w) { const L = { ...DOLL, skin: t.skin, hairC: t.hairC }, F = { top: ['topC', 'top2C'], pants: ['pantsC', 'pants2C'], shoes: ['shoeC', 'soleC'], hat: ['hatC', 'hat2C'], face: ['faceC'], extra: ['extraC'] }; for (const k in t.w) { L[k] = t.w[k]; const c = ((ITEMS[k] || {})[t.w[k]] || {}).c; if (c) F[k].forEach((f, i) => { L[f] = typeof c === 'string' ? c : c[i]; }); } if (['bala', 'bunny'].includes(L.hat)) L.hair = 'none'; return L; }
+    if (t.w) { const L = { ...DOLL, skin: t.skin, hairC: t.hairC }, I = t.i || {}; for (const k in t.w) { L[k] = t.w[k]; Object.assign(L, coat(k, t.w[k], I[k] || 0)); } if (['bala', 'bunny'].includes(L.hat)) L.hair = 'none'; return L; }
     const o = (ITEMS[t.k] || {})[t.v] || {}, c = o.c, L = { ...DOLL, skin: t.skin, [t.k]: t.v }; if (t.k === 'hair' || t.k === 'hat') L.hairC = t.hairC; if (t.k === 'hat' && ['bala', 'bunny'].includes(t.v)) L.hair = 'none'; if (t.k === 'shoes') L.pants = 'shorts'; if (t.k === 'extra' && t.v !== 'none') L.top2C = '#efe3d6';
-    if (!c) { if (t.k === 'top') { L.topC = '#e99e54'; L.top2C = '#f7efe2'; } return L; } if (typeof c === 'string') L[t.k === 'face' ? 'faceC' : 'extraC'] = c; else { const [a, b] = { hat: ['hatC', 'hat2C'], top: ['topC', 'top2C'], pants: ['pantsC', 'pants2C'], shoes: ['shoeC', 'soleC'] }[t.k]; L[a] = c[0]; L[b] = c[1]; } return L;
+    if (!c) { if (t.k === 'top') { L.topC = '#e99e54'; L.top2C = '#f7efe2'; } return L; } return Object.assign(L, coat(t.k, t.v, t.i || 0));
   }
   shoot(t) {
     const r = this.st.r, look = this.look(t); if (!this.set) {
