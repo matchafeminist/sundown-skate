@@ -80,7 +80,8 @@ export function retain(b, land, x0, z0, x1, z1, y, o, { cap = crete('#efdcd2'), 
     if (more[0]) S.unshift(end(top[0], -1, more[0])); if (more[1]) S.push(end(top[n], 1, more[1]));
     const R = S.map(([x, z, h]) => { const e = out + 0.7, X = x + rx * e, Z = z + rz * e; return [[x + rx * 0.02, h - 0.012, z + rz * 0.02], [X, land.h(X, Z) - 0.06, Z], [X + rx * 0.5, land.h(X, Z) - 1.6, Z + rz * 0.5]]; });
     for (let i = 0; i < R.length - 1; i++) for (const k of [0, 1]) { const Q = [R[i + 1][k], R[i][k], R[i][k + 1], R[i + 1][k + 1]]; b.quad(...Q, hill, Q.map((q) => [q[0], q[2]])); }
-    b.both(() => { for (const [a, c] of [R[0], R[R.length - 1]]) b.quad([a[0], y - 0.3, a[2]], [c[0], y - 0.3, c[2]], c, a, hill); });
+    // (a hair further in than the edge: the land has its own side there)
+    b.both(() => { for (const [e, k] of [[R[0], 0.012], [R[R.length - 1], -0.012]]) { const [a, c] = e.map((q) => [q[0] + dx * k, q[1], q[2] + dz * k]); b.quad([a[0], y - 0.3, a[2]], [c[0], Math.min(y, c[1]) - 0.3, c[2]], c, a, hill); } });
   }
   return top;
 }
