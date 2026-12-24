@@ -5,7 +5,7 @@ export const MAX_SESSION = 12;  // in one room of the big session
 // The address of your own server for the big session and parties, like 'wss://sundown-skate.YOUR-NAME.workers.dev'.
 // README.md shows how to get one for free. With it nobody can see another player's internet address.
 // Empty = the browsers connect straight to each other. This is no secret, and there is no password in this file.
-export const SERVER = '';
+export const SERVER = 'wss://sundown-skate.matchafeminist.workers.dev';
 
 // ---- how skating feels ----------------------------------------------------------------------
 export const SKATE = {
