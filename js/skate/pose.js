@@ -16,6 +16,18 @@ function reach(a, b, l1, l2, pole) {
   const n = V.mul(d, 1 / L), x = clamp((l1 * l1 - l2 * l2 + L * L) / (2 * L), -l1, l1), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); let p = V.flat(pole, n); if (V.len(p) < 1e-3) p = V.flat([0.3, 0.2, 1], n); return [V.mad(V.mad(a, n, x), V.norm(p), h), b];
 }
 const turned = (v, axis, a) => V.spin(v, axis, a);
+// Where the pushing foot is. t: 0 to 1, the whole push. v: how fast you roll. on: its place on the board. S: how far beside the board it goes. go: 1 forwards, -1 backwards.
+// All places are [side, up, ahead, how far the toes point down]. On the ground it goes back as fast as the ground does, so it does not slide.
+const STEP = 0.6, FROM = 0.23; // how long one push on the ground is, and how far ahead it starts (meters)
+export const contact = (v) => [0.24, 0.24 + clamp(STEP / Math.max(v, 0.1), 0.11, 0.3) / 0.92];
+export function stride(t, v, on, S, go) {
+  const [t0, t1] = contact(v), F = B.foot, mid = lerp(t1 + 0.08, 0.9, 0.5), run = [0, 0, (-STEP / (t1 - t0)) * go, 0.9], K = [
+    [0, ...on, 0], [0.1, lerp(on[0], S, 0.5), on[1] + 0.05, lerp(on[2], FROM * go, 0.4), 0.2], [t0 - 0.05, S, F + 0.06, (FROM + 0.04) * go, -0.1], [t0, S, F, FROM * go, 0],
+    [t1, S, F + 0.03, (FROM - STEP) * go, 0.4], [t1 + 0.08, S * 0.95, F + 0.13, (FROM - STEP - 0.09) * go, 1], [mid, S * 0.75, on[1] + 0.11, -0.36 * go, 0.8], [0.9, lerp(S, on[0], 0.75), on[1] + 0.05, lerp(-0.36 * go, on[2], 0.8), 0.15], [1, ...on, 0]];
+  let j = 0; while (j < K.length - 2 && K[j + 1][0] <= t) j++; const a = K[j], b = K[j + 1], h = b[0] - a[0], q = clamp((t - a[0]) / h), q2 = q * q, q3 = q2 * q;
+  const way = (n, c) => (n === 3 || n === 4 ? run[c - 1] : n === 0 || n === K.length - 1 ? 0 : (K[n + 1][c] - K[n - 1][c]) / (K[n + 1][0] - K[n - 1][0]));
+  return [1, 2, 3, 4].map((c) => (2 * q3 - 3 * q2 + 1) * a[c] + (q3 - 2 * q2 + q) * h * way(j, c) + (3 * q2 - 2 * q3) * b[c] + (q3 - q2) * h * way(j + 1, c));
+}
 
 export class Pose {
   constructor() {
@@ -55,14 +67,18 @@ export class Pose {
 
     // ---- the body
     const planted = st && T.plant, plant = s.air && s.air.plant && s.air.t < 0.2; let want = V.norm(V.lerp(UP, u, air ? 0.8 : s.mode === 'wall' ? 0.72 : 0.35 + 0.6 * Math.min(1, steep * 1.6))); if (st) want = V.norm(V.mad(UP, st.n, 0.12)); this.bu = V.norm(V.lerp(this.bu, want, 1 - Math.exp(-(air ? 9 : 16) * dt))); k.lean = damp(k.lean, s.mode === 'ride' ? (s.lean || 0) * Math.min(1, spd / 6) * 0.42 : 0, 8, dt);
-    let bu = V.norm(V.mad(this.bu, V.cross(f, u), k.lean)); const push = s.push >= 0 && s.mode === 'ride' ? Math.sin(clamp(s.push * 1.12) * PI) : 0; k.push = damp(k.push, push, 14, dt);
+    let bu = V.norm(V.mad(this.bu, V.cross(f, u), k.lean)); const pt = s.mode === 'ride' && s.push >= 0 ? s.push : -1; if (pt >= 0 && !(this.pt >= 0 && pt >= this.pt)) this.pv = spd; this.pt = pt;
+    // push: how much of the body is busy with it. dip: down on the front leg while the other foot is on the ground
+    const T1 = contact(this.pv || 0)[1], push = pt >= 0 ? smooth(0, 0.2, pt) * (1 - smooth(0.62, 0.98, pt)) : 0, dip = pt >= 0 ? smooth(0, 0.2, pt) * (1 - smooth(T1 - 0.04, T1 + 0.22, pt)) : 0; k.push = damp(k.push, push, 17, dt); k.dip = damp(k.dip || 0, dip, 17, dt);
+    // cruise: rolling along with nothing to do. Soft knees, and a body that never stands quite still
+    const easy = s.mode === 'ride' && !s.man && !(s.charge > 0.05) && !(s.wob > 0.3) && !s.slide && !s.pivot ? Math.min(1, spd / 2.5) : 0; k.easy = damp(k.easy || 0, easy, 5, dt); const E = k.easy * (1 - k.push * 0.7), sea = Math.sin(this.t * 1.15) * 0.6 + Math.sin(this.t * 0.47 + 1.3) * 0.4, buzz = (Math.sin(this.t * 7.3) + Math.sin(this.t * 11.9 + 2)) * 0.0016 * Math.min(1, spd / 6), carve = Math.abs(k.lean) * E;
     const apex = air ? 1 - clamp(Math.abs(s.v[1]) / 3.4) : 0, bigAir = air && s.air && s.air.vert ? 0.6 : 1; k.tuck = damp(k.tuck, air ? Math.max(apex * 0.8 * bigAir, F ? 0.75 : 0, g ? (g.tuck ?? 0.8) * gw : 0, popped && tp < 0.09 ? -0.15 : 0.1) : 0, 15, dt); k.crouch = damp(k.crouch, Math.max(s.crouch || 0, G ? 0.38 : 0, st ? 0.45 : 0, s.man ? 0.3 : 0, s.mode === 'wall' ? 0.6 : 0, s.slide * 0.45, s.pivot ? 0.3 : 0, steep * 0.45 * (air ? 0 : 1)), 18, dt);
-    const low = clamp(Math.max(k.crouch * 0.95, k.tuck)), breathe = Math.sin(this.t * 1.9) * 0.006 * (1 - Math.min(1, spd / 3)); k.bend = damp(k.bend, 0.12 + low * 0.72 + k.push * 0.28 + (g ? 0.25 * gw : 0) - (g && g.arch ? g.arch * 0.9 * gw : 0), 13, dt);
+    const low = clamp(Math.max(k.crouch * 0.95, k.tuck)), breathe = Math.sin(this.t * 1.9) * 0.006 * (1 - Math.min(1, spd / 3)); k.bend = damp(k.bend, 0.12 + low * 0.72 + k.push * 0.2 + k.dip * 0.2 + E * (0.07 + sea * 0.025) + carve * 0.3 + (g ? 0.25 * gw : 0) - (g && g.arch ? g.arch * 0.9 * gw : 0), 13, dt);
     // chest: which way the body faces. Regular skaters show it to the right side of the street
-    const toe = V.mul(L, -c), spin = air && s.air ? clamp(s.air.sv || 0, -9, 9) : 0, open = (G || st ? 0.3 : 0.42) + k.push * 0.85; let tw = open * go; if (air) tw = 0.25 * go; k.twist = damp(k.twist, tw, 9, dt); k.sway = damp(k.sway, spin * 0.055 + (s.charge > 0.05 && s.i ? (s.i.x || 0) * 0.45 : 0), 12, dt); if (s.gYaw) k.face = damp(k.face, clamp(s.gYaw, -90, 90) * DEG * 0.35, 12, dt); else k.face = damp(k.face, 0, 12, dt);
-    const hipYaw = k.push * 0.75 * c * go, Zh = V.norm(V.flat(turned(toe, bu, hipYaw + k.face), bu)), Xh = V.cross(bu, Zh), chestYaw = k.twist * c + k.sway + k.face, Zc0 = V.norm(V.flat(turned(toe, bu, chestYaw), bu));
-    k.h = damp(k.h, B.stand - low * 0.3 - k.push * 0.05 + breathe, 30, dt); const feetUp = F ? 0.05 * lift : 0;
-    let H = V.mad(V.mad(V.mad(V.sub(C, V.mul(u, MID)), bu, k.h + feetUp), Zh, -0.05 - low * 0.11), f, -0.02 * go);
+    const toe = V.mul(L, -c), spin = air && s.air ? clamp(s.air.sv || 0, -9, 9) : 0, open = (G || st ? 0.3 : 0.42) + k.push * 0.85 + E * (0.16 + sea * 0.05); let tw = open * go; if (air) tw = 0.25 * go; k.twist = damp(k.twist, tw, 9, dt); k.sway = damp(k.sway, spin * 0.055 + (s.charge > 0.05 && s.i ? (s.i.x || 0) * 0.45 : 0), 12, dt); if (s.gYaw) k.face = damp(k.face, clamp(s.gYaw, -90, 90) * DEG * 0.35, 12, dt); else k.face = damp(k.face, 0, 12, dt);
+    const hipYaw = (k.push * 1.05 + E * 0.12) * c * go, Zh = V.norm(V.flat(turned(toe, bu, hipYaw + k.face), bu)), Xh = V.cross(bu, Zh), chestYaw = k.twist * c + k.sway + k.face, Zc0 = V.norm(V.flat(turned(toe, bu, chestYaw), bu));
+    k.h = damp(k.h, B.stand - low * 0.3 - k.push * 0.01 - k.dip * 0.115 - E * (0.042 + sea * 0.008) - carve * 0.14 + buzz + breathe, 30, dt); const feetUp = F ? 0.05 * lift : 0;
+    let H = V.mad(V.mad(V.mad(V.sub(C, V.mul(u, MID)), bu, k.h + feetUp), Zh, -0.05 - low * 0.11), f, (-0.02 + k.push * 0.05 + E * sea * 0.012) * go); if (k.push > 0.01) H = V.mad(H, toe, k.push * 0.045);
     if (s.man) H = V.mad(H, f, (s.man.id === 'manual' ? -0.09 : 0.09) * go); if (G && GRINDS[G.id].at) H = V.mad(H, Q.rot(calm, [0, 0, 1]), Math.sign(GRINDS[G.id].at) * 0.1 * go); if (s.slide > 0.05) H = V.mad(H, V.cross(f, u), -s.slide * 0.1 * Math.sign(s.lean || 1));
     if (planted) return this.handstand(s, dt, st, T, c);
 
@@ -75,7 +91,7 @@ export class Pose {
     }
     if (g && g.off && gw > 0) this.kickOut(g, gw, foot, turnF, front, back, H, bu, toe, f, C, c);
     // pushing: the back foot leaves the board, runs along the ground and comes back
-    if (s.push >= 0 && s.mode === 'ride' && u[1] > 0.6) { const t = s.push, i = go > 0 ? back : front, side = -0.2 * c, on = foot[i], gnd = (x, y, z) => V.add(p, Q.rot(base, [x, y, z])), A = gnd(side, B.foot, 0.16 * go), Z = gnd(side, B.foot, -0.42 * go), U1 = gnd(side * 1.1, 0.24, -0.5 * go); let P; if (t < 0.22) P = V.mad(V.lerp(on, A, smooth(0, 0.22, t)), u, Math.sin((t / 0.22) * PI) * 0.07); else if (t < 0.56) P = V.lerp(A, Z, (t - 0.22) / 0.34); else if (t < 0.72) P = V.lerp(Z, U1, smooth(0.56, 0.72, t)); else P = V.mad(V.lerp(U1, on, smooth(0.72, 1, t)), u, Math.sin(((t - 0.72) / 0.28) * PI) * 0.05); foot[i] = P; const w = smooth(0, 0.2, t) * (1 - smooth(0.8, 1, t)); turnF[i] = [u, V.norm(V.lerp(turnF[i][1], V.mul(f, go), w))]; }
+    if (pt >= 0 && u[1] > 0.6) { const i = go > 0 ? back : front, d = V.sub(foot[i], p), on = [V.dot(d, L), V.dot(d, u), V.dot(d, f)], [x, y, z, down] = stride(pt, this.pv, on, -0.19 * c, go); foot[i] = V.add(p, V.add(V.add(V.mul(L, x), V.mul(u, y)), V.mul(f, z))); this.leg = z * go; const w = smooth(0, 0.18, pt) * (1 - smooth(0.78, 1, pt)), to = V.norm(V.lerp(turnF[i][1], V.mul(f, go), w)), cs = Math.cos(down), sn = Math.sin(down); turnF[i] = [V.add(V.mul(u, cs), V.mul(to, sn)), V.sub(V.mul(to, cs), V.mul(u, sn))]; }
     if (plant) { const i = s.air.plant === 'nocomply' || s.air.plant === 'hippy' ? front : back; if (s.air.plant !== 'hippy') foot[i] = V.mad(V.mad(V.add(p, [0, s.air.y0 - p[1] + B.foot, 0]), toe, 0.24), f, -0.1 * go); }
     if (st) this.stallFeet(T, foot, turnF, front, back, C, q, st, c, ankle);
 
@@ -95,7 +111,7 @@ export class Pose {
     const bal = s.grind || s.man || s.stall ? 1 : 0, hang = air ? 0.75 + (o.F ? 0.2 : 0) : bal ? 0.95 : s.mode === 'ride' && s.pop < 0.05 ? 0.2 : 0.18 + Math.min(0.24, spd * 0.03) + (s.charge > 0.05 ? -0.1 : 0) + Math.abs(k.lean) * 0.5 + (s.wob || 0) * 0.6; k.arm = damp(k.arm, hang, 10, dt); const tip = (s.grind ? s.grind.bal : s.man ? s.man.bal : s.stall ? s.stall.bal || 0 : 0) || 0, a = k.arm, el = [], hands = [];
     for (const i of [0, 1]) {
       const sg = i === 0 ? 1 : -1, fr = i === front ? 1 : -1; let P = [sg * (0.08 + a * 0.27), -0.33 + a * 0.36 + tip * sg * 0.12, 0.05 + 0.05 * (1 - a) + (i === front ? 0.02 : 0)];
-      if (k.push > 0.05 && !o.walk) { const sw = Math.sin((s.push - 0.15) * TAU) * k.push; P = V.add(P, [0, 0.05 * k.push, sw * fr * 0.2]); } if (s.crouch > 0.3 && !air) P = V.add(P, [sg * 0.03, 0.02, 0.07 * s.crouch]); P[0] += Math.sin(this.t * 1.7 + i * 2) * 0.006; P[2] += k.sway * 0.2 * sg;
+      if (k.push > 0.02 && !o.walk) { /* like walking: the arm on the side of the pushing leg goes the other way */ const sw = clamp((this.leg || 0) * 2.2, -1.2, 1) * k.push * fr * go; P = V.add(P, [sg * 0.03 * k.push, 0.04 * k.push + Math.max(0, sw) * 0.1, sw * 0.23]); } else if (!o.walk && s.mode === 'ride' && k.easy > 0.02) { const e = k.easy; P = V.add(P, [sg * (0.02 + 0.012 * Math.sin(this.t * 1.15 + i * 1.9)) * e, (i === front ? 0.03 : 0.005) * e + Math.sin(this.t * 0.9 + i * 2.4) * 0.012 * e, (i === front ? 0.045 : -0.015) * e + Math.sin(this.t * 1.15 + i * PI) * 0.018 * e]); } if (s.crouch > 0.3 && !air) P = V.add(P, [sg * 0.03, 0.02, 0.07 * s.crouch]); P[0] += Math.sin(this.t * 1.7 + i * 2) * 0.006; P[2] += k.sway * 0.2 * sg;
       if (o.hands && o.hands[i]) P = o.hands[i]; this.hand[i] = V.lerp(this.hand[i], P, 1 - Math.exp(-(o.hands ? 22 : 13) * dt)); const l = this.hand[i]; let W = V.add(S[i], V.add(V.add(V.mul(Xc, l[0]), V.mul(up, l[1])), V.mul(Zc, l[2])));
       if (g && gw > 0 && (g.hand === 'a' || (g.hand === 'f') === (i === front))) { const at = V.add(C, Q.rot(q, [(g.side || 0) * -0.12 * c + (g.hand === 'a' ? sg * 0.09 : 0), 0.02, g.x * (g.x > 0.4 || g.x < -0.4 ? 0.92 : 0.8) * (this.rev ? -1 : 1) * go])); W = V.lerp(W, at, gw); }
       if (o.handAt && o.handAt[i]) W = V.lerp(W, o.handAt[i][0], o.handAt[i][1]); const [E, T] = reach(S[i], W, B.arm, B.fore, V.add(V.add(V.mul(Zc, -0.8), V.mul(up, -0.55 + a * 0.3)), V.mul(Xc, sg * 0.45))); el[i] = E; hands[i] = T;

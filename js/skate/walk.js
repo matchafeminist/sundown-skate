@@ -2,7 +2,7 @@
 import { V, clamp, damp, angDamp, angDiff, lerp, smooth } from '../util.js';
 import { FEEL } from '../world/build.js';
 
-const UP = [0, 1, 0], WALK = 3.3, RUN = 5.4, G = 11;
+const UP = [0, 1, 0], WALK = 3.3, RUN = 5.4, G = 11, STEP = 0.46; // STEP: the highest thing you can just walk up on
 
 export function startWalk(sk) {
   const f = sk.f, v = sk.v, back = V.dot(v, f) < 0 ? -1 : 1; if (sk.live) sk.live = null;
@@ -41,21 +41,25 @@ export function walkStep(sk, dt, i) {
   if (F.ask > 0 && F.on) { if (!(m > 0.3 && fast > 1.5 && vault(sk, dir, fast, 1)) && !reachUp(sk, dir, m)) { F.vy = 4.7; F.on = false; F.air = 0; sk.say('hopfoot', {}); } F.ask = 0; if (F.climb) return; }
   if (!F.on) { F.vy -= G * dt; F.air += dt; if (F.air > 0.12 && m > 0.3 && reachUp(sk, dir, m)) return; }
   const n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n; k++) {
-    const h = dt / n; sk.p = [sk.p[0] + sk.v[0] * h, sk.p[1] + (F.on ? 0 : F.vy * h), sk.p[2] + sk.v[2] * h];
-    for (const y of [0.62, 1.1]) { const c = [sk.p[0], sk.p[1] + y, sk.p[2]], o = c.slice(); for (const q of s.push(c, 0.25, 2)) { const w = V.dot([sk.v[0], 0, sk.v[2]], q.n); if (w < 0 && Math.abs(q.n[1]) < 0.7) { sk.v = [sk.v[0] - q.n[0] * w, 0, sk.v[2] - q.n[2] * w]; } if (q.n[1] < -0.5 && F.vy > 0) F.vy = 0; } sk.p[0] += c[0] - o[0]; sk.p[2] += c[2] - o[2]; }
+    const h = dt / n, was = sk.p, free = room(s, was); sk.p = [sk.p[0] + sk.v[0] * h, sk.p[1] + (F.on ? 0 : F.vy * h), sk.p[2] + sk.v[2] * h];
+    for (const y of [0.62, 0.86, 1.1]) { const c = [sk.p[0], sk.p[1] + y, sk.p[2]], o = c.slice(); for (const q of s.push(c, 0.25, 2)) { const w = V.dot([sk.v[0], 0, sk.v[2]], q.n); if (w < 0 && Math.abs(q.n[1]) < 0.7) { sk.v = [sk.v[0] - q.n[0] * w, 0, sk.v[2] - q.n[2] * w]; } if (q.n[1] < -0.5 && F.vy > 0) F.vy = 0; } sk.p[0] += c[0] - o[0]; sk.p[2] += c[2] - o[2]; }
     // rails are solid for your legs too
     const r = s.bar([sk.p[0], sk.p[1] + 0.3, sk.p[2]], [sk.p[0], sk.p[1] + 1.15, sk.p[2]], 0.17); if (r) { let q = [r.n[0], 0, r.n[2]]; if (V.len(q) < 0.2) q = V.mul(sk.v, -1); if (V.len(q) > 0.01) { q = V.norm(q); sk.p = V.mad(sk.p, q, r.d); const w = V.dot(sk.v, q); if (w < 0) sk.v = V.mad(sk.v, q, -w); } }
-    const g = s.ground(sk.p[0], sk.p[1] + 0.45, sk.p[2], F.on ? 0.85 : 0.45 + Math.max(0.02, -F.vy * h));
+    const g = s.ground(sk.p[0], sk.p[1] + STEP, sk.p[2], F.on ? 0.86 : STEP + Math.max(0.02, -F.vy * h));
     if (g && (F.on || F.vy <= 0)) {
       if (g.feel === FEEL.water) { sk.foot = null; sk.f = [Math.sin(F.yaw), 0, Math.cos(F.yaw)]; sk.v = [sk.v[0], -2, sk.v[2]]; sk.drown(); return; }
       if (g.n[1] > 0.6) { if (!F.on) { const v = -F.vy; if (v > 11.5) { sk.foot = null; sk.f = [Math.sin(F.yaw), 0, Math.cos(F.yaw)]; sk.v = [sk.v[0], -2, sk.v[2]]; sk.bail('hard'); return; } if (v > 2) sk.say('foot', { v: Math.min(1.6, v / 4), feel: g.feel, land: true }); F.dip = Math.min(1, v / 9); /* a long way down: roll, like a real jumper */ if (v > 6.6 && m > 0.3) { F.roll = 0; sk.say('roll', {}); } } F.on = true; F.vy = 0; F.air = 0; sk.p[1] = g.y; sk.feel = g.feel; } else { const d = V.norm(V.flat([0, -1, 0], g.n)); sk.p = [g.x + d[0] * h * 3, Math.max(g.y, sk.p[1] + d[1] * h * 3), g.z + d[2] * h * 3]; F.on = false; F.vy = -2.5; }
     } else if (F.on) { F.on = false; F.vy = 0; F.air = 0; }
+    // no room for your head: you can not go in there
+    const up = room(s, sk.p); if (up < 0.8 && up < free - 0.01) { sk.p = was; sk.v = [sk.v[0] * 0.5, 0, sk.v[2] * 0.5]; if (F.vy > 0) F.vy = 0; }
   }
   F.vis = Math.abs(F.vis - sk.p[1]) > 0.9 ? sk.p[1] : damp(F.vis, sk.p[1], F.on ? 18 : 40, dt); F.dip = damp(F.dip || 0, 0, 7, dt);
   if (F.roll >= 0) { F.roll += dt / 0.6; if (F.roll >= 1 || !F.on) F.roll = -1; } F.spd = Math.hypot(sk.v[0], sk.v[2]); const was = Math.floor(F.ph / Math.PI); if (F.on) F.ph += dt * (F.spd * 2.05 + (F.spd > 0.3 ? 4.4 : 0)); if (F.on && F.spd > 0.6 && Math.floor(F.ph / Math.PI) !== was) sk.say('foot', { v: 0.5 + F.spd * 0.08, feel: sk.feel });
   sk.f = [Math.sin(F.yaw), 0, Math.cos(F.yaw)]; sk.u = UP.slice(); if (sk.p[1] < sk.world.floor) sk.drown();
   if (F.on && !sk.world.keepOut?.(...sk.p) && sk.feel !== FEEL.sand) { sk.safeT += dt; if (sk.safeT > 0.6) { sk.safeT = 0; sk.safe.push({ x: sk.p[0], y: sk.p[1] + 0.1, z: sk.p[2], yaw: F.yaw }); if (sk.safe.length > 6) sk.safe.shift(); } }
 }
+// How much room there is above your knees
+function room(s, p) { const h = s.ray(p[0], p[1] + 0.47, p[2], 0, 1, 0, 0.9); return h ? h.t : 0.9; }
 // ---- climbing and vaulting ----------------------------------------------------------------------------------------
 // kind: 0 = one big step, 1 = push yourself up with both arms, 2 = jump, hang, pull yourself up, 3 = over it with one hand.
 // a = where you start, z = which way, H = how high it is, D = how far you go, ed = how far away its edge is,

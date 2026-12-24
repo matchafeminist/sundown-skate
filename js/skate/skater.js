@@ -12,6 +12,8 @@ const G = K.gravity, STEP = 1 / 120, UP = [0, 1, 0];
 const ROLL = { [FEEL.concrete]: 0.13, [FEEL.wood]: 0.11, [FEEL.metal]: 0.1, [FEEL.brick]: 0.5, [FEEL.grass]: 4.2, [FEEL.sand]: 8, [FEEL.asphalt]: 0.17, [FEEL.wall]: 0.4, [FEEL.water]: 9 };
 const ease = (s) => 1 - Math.pow(1 - clamp(s), 1.25), unease = (a) => 1 - Math.pow(1 - clamp(a), 0.8);
 
+// How high up your body the safety net looks: on the board, and on foot (0.455: a tiny bit less than STEP in walk.js, so there is no gap between the two)
+const CHEST = [0.55], KNEES = [0.455, 0.9, 1.25];
 export class Skater {
   constructor(world, o = {}) {
     this.world = world; this.s = world.solid; this.goofy = !!o.goofy; this.help = o.help ?? 1; this.ev = []; this.t = 0; this.boosts = K.boosts; this.boostT = 0;
@@ -42,12 +44,14 @@ export class Skater {
   // ---- one picture's worth of time ---------------------------------------------------------------
   // i: { x, y (stick), ollie, nollie, grab, grind (held), taps: ['flip', 'grab', 'grind', 'nollie', 'board'] }
   step(dt, i) {
-    const FREE = ['ride', 'air', 'foot'], tied = () => this.mode === 'foot' && this.foot && (this.foot.climb || this.foot.ladder), m0 = FREE.includes(this.mode) && !tied(), p0 = this.p, c0 = V.mad(p0, this.u, 0.55), places = this.places; this.move(dt, i);
+    const FREE = ['ride', 'air', 'foot'], tied = () => this.mode === 'foot' && this.foot && (this.foot.climb || this.foot.ladder), m0 = FREE.includes(this.mode) && !tied(), p0 = this.p, u0 = this.u, places = this.places; this.move(dt, i);
     // The last safety net: whatever happened in this step, your body never goes through a wall
     if (!m0 || !FREE.includes(this.mode) || tied() || this.places !== places) return;
-    const c = V.mad(this.p, this.u, 0.55), d = V.sub(c, c0), l = V.len(d); if (l < 1e-4 || l > 1.6) return;
-    const w = this.s.ray(c0[0], c0[1], c0[2], d[0] / l, d[1] / l, d[2] / l, l); if (!w || Math.abs(w.g[1]) > 0.3) return;
-    this.p = p0.slice(); const hit = V.dot(this.v, w.g); if (hit < 0) this.v = V.mad(this.v, w.g, -hit * 1.05); if (this.mode === 'foot') this.foot.vis = this.p[1];
+    for (const up of this.mode === 'foot' ? KNEES : CHEST) {
+      const c0 = V.mad(p0, u0, up), c = V.mad(this.p, this.u, up), d = V.sub(c, c0), l = V.len(d); if (l < 1e-4 || l > 1.6) continue;
+      const w = this.s.ray(c0[0], c0[1], c0[2], d[0] / l, d[1] / l, d[2] / l, l); if (!w || Math.abs(w.g[1]) > 0.3) continue;
+      this.p = p0.slice(); this.u = u0.slice(); this.f = V.norm(V.flat(this.f, this.u)); const hit = V.dot(this.v, w.g); if (hit < 0) this.v = V.mad(this.v, w.g, -hit * 1.05); if (this.mode === 'foot') this.foot.vis = this.p[1]; return;
+    }
   }
   move(dt, i) {
     this.t += dt; this.i = i; let y = i.y; this.boosts = Math.min(K.boosts, this.boosts + dt / K.boostFill); this.boostT = Math.max(0, this.boostT - dt); this.boostW = Math.max(0, (this.boostW || 0) - dt);
