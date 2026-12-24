@@ -1,5 +1,7 @@
 // Almost every number and word you might want to change lives here.
-export const VERSION = '1.5';
+export const VERSION = '1.6';
+// Make this one higher every time you put new files online. Pages that are still open see it and get the new files (js/fresh.js)
+export const BUILD = 1;
 export const MAX_PLAYERS = 8;   // in a party
 export const MAX_SESSION = 12;  // in one room of the big session
 // The address of your own server for the big session and parties, like 'wss://sundown-skate.YOUR-NAME.workers.dev'.
@@ -36,7 +38,7 @@ export const SKATE = {
 };
 
 // ---- ready-made outfits -----------------------------------------------------------------------
-const base = { skin: '#e8b48f', hair: 'short', hairC: '#4a2f27', hat: 'none', hatC: '#e99e54', hat2C: '#f6e6c8', face: 'none', top: 'hoodie', topC: '#e99e54', top2C: '#f7e7cf', pat: 0, pic: 0, pants: 'baggy', pantsC: '#2a3050', pants2C: '#1a1f38', shoes: 'low', shoeC: '#c9473d', soleC: '#f7efe2', extra: 'none', extraC: '#46101f', size: 1 };
+const base = { skin: '#e8b48f', hair: 'short', hairC: '#4a2f27', hat: 'none', hatC: '#e99e54', hat2C: '#f6e6c8', face: 'none', top: 'hoodie', topC: '#e99e54', top2C: '#f7e7cf', pat: 0, pic: 0, pants: 'baggy', pantsC: '#2a3050', pants2C: '#1a1f38', shoes: 'low', shoeC: '#c9473d', soleC: '#f7efe2', extra: 'none', extraC: '#46101f', size: 1, topV: 0, pantsV: 0, shoeV: 0, hatV: 0, faceV: 0, extraV: 0 };
 export const LOOKS = [
   { ...base, n: 'Golden Hour' },
   { ...base, n: 'Cherry Beanie', hair: 'long', hairC: '#2a1c22', hat: 'beanie', hatC: '#46101f', hat2C: '#7a2337', top: 'tee', topC: '#f2e3c9', top2C: '#c9473d', pic: 1, pants: 'wide', pantsC: '#6f7f5a', skin: '#c98a62' },

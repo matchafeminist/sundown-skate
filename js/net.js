@@ -10,7 +10,7 @@ export const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z]/g,
 export { cleanName } from './names.js';
 
 const WHY = {
-  'peer-unavailable': 'No room has that code. Check the letters with your friend.',
+  'peer-unavailable': 'No party has that code. Check the letters, and both refresh the page.',
   'unavailable-id': 'taken',
   full: 'That party is full.',
   network: 'Could not reach the matchmaking server. Check your internet.',

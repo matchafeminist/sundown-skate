@@ -4,6 +4,7 @@ import { Input } from './input.js';
 import { Sound } from './audio.js';
 import { Save } from './save.js';
 import { cleanCode } from './net.js';
+import { newer, known, refresh } from './fresh.js';
 import { Game } from './game/game.js';
 import { Replay } from './game/replay.js';
 import { Party } from './game/party.js';
@@ -26,22 +27,28 @@ class App {
     this.game = new Game(this.stage, this.sound, this.save); this.replay = new Replay(this.game); this.hud = new Hud(this, root); this.closet = new Closet(this, root); this.menu = new Menu(this, root); this.film = new Film(this, root); this.party = new Party(this); this.dark = h('div', 'fade', h('b'), h('span')); root.append(this.dark);
     this.game.on = (k, o) => { this.game.coach.hear(k, o); this.hud.on(k, o); this.party.hear(k, o); this.heard(k, o); }; this.game.busy = () => !!this.party.game; this.sound.onEnd = () => this.nextSong(1, true); this.input.onTouch = () => { this.hud.touch(); }; this.input.onPad = () => { this.hud.tipKey = ''; };
     for (const k of ['pointerdown', 'keydown', 'touchend']) addEventListener(k, () => this.sound.start(), { passive: true }); addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#ui button'); if (b) { this.sound.play('click'); if (e.detail && b.blur && !b.closest('.menu, .side')) b.blur(); } }); addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest && e.target.closest('.btn, .mrow, .opt, .mapc, .pin')) this.sound.play('hover', { gap: 0.05 }); });
-    document.addEventListener('visibilitychange', () => { const c = this.sound.ctx; if (document.hidden) { this.save.put(); if (c) c.suspend(); } else { this.last = performance.now(); if (c) c.resume(); } }); addEventListener('pagehide', () => this.save.put());
+    document.addEventListener('visibilitychange', () => { const c = this.sound.ctx; if (document.hidden) { this.save.put(); if (c) c.suspend(); } else { this.last = performance.now(); if (c) c.resume(); this.look4new(); } }); setInterval(() => this.look4new(), 300000); addEventListener('pagehide', () => this.save.put());
   }
   async begin() {
     loading('Building the ramps...'); await later(30); this.apply(); const id = mapInfo(this.save.d.map).id; this.game.load(id); this.fitSong(true); this.hud.setMap(this.game.map, this.game.pic); const u = new URL(location.href), code = cleanCode(u.searchParams.get('room')); if (u.searchParams.has('room')) { u.searchParams.delete('room'); history.replaceState(null, '', u); }
-    this.busy = false; this.toTitle(); if (code.length === 4) this.menu.open('friends', { code }); requestAnimationFrame(this.tick); await later(120); if (box) { box.classList.add('gone'); setTimeout(() => box.remove(), 700); }
+    const world = u.searchParams.get('go') === 'world'; if (u.searchParams.has('go')) { u.searchParams.delete('go'); history.replaceState(null, '', u); }
+    this.busy = false; this.toTitle(); if (code.length === 4) this.menu.open('friends', { code }); else if (world) this.skate('world'); requestAnimationFrame(this.tick); await later(120); if (box) { box.classList.add('gone'); setTimeout(() => box.remove(), 700); }
   }
+
+  // Old and new versions of the game can not meet. Is there a newer one? Then get it, and go on from there. Says true if the page starts over
+  async fresh(go) { if (!(await newer()) || (this.party.on && !this.party.open)) return false; this.save.put(); return refresh(go); }
+  // Now and then, while you skate: only a small note. The main menu gets the new version
+  async look4new() { if (!this.told && !this.quiet && this.mode === 'skate' && (await newer())) { this.told = true; this.hud.toast('A new version is out', { s: 'You get it when you go to the main menu', i: 'board', col: '#8a76d6', ms: 4200 }); } }
 
   // ---- where are we?
   menuChanged() {
     const m = this.menu.on, c = this.closet.on, r = this.replay.on, skate = this.mode === 'skate'; this.input.on = c || r || (skate && !m); if (!this.input.on || c || r) this.input.letGo(); this.input.inUi = c ? 'closet' : r ? 'film' : ''; this.input.calm(); this.quiet = !skate || m || c || r; this.game.hold = this.quiet; if (m && skate) this.hud.hide(false); this.menu.root.hidden = c || r; document.body.classList.toggle('playing', !this.quiet);
   }
-  toTitle() { if (this.party.open) this.party.leave(true); if (this.party.on && this.mode === 'skate') { this.menu.start('title'); this.mode = 'title'; this.menuChanged(); return; } this.game.endRace(); this.mode = 'title'; this.pose(); this.menu.start('title'); }
+  toTitle() { if (this.party.open) this.party.leave(true); if (known() && !this.party.on && this.mode === 'skate') { this.save.put(); refresh(); } if (this.party.on && this.mode === 'skate') { this.menu.start('title'); this.mode = 'title'; this.menuChanged(); return; } this.game.endRace(); this.mode = 'title'; this.pose(); this.menu.start('title'); }
   // Stand in front of the camera of the main menu
   pose() { this.posed = true; this.game.go(this.game.hero); }
   // The three ways to skate: 'world' = the big session with everybody, 'party' = with your friends, 'solo' = alone
-  skate(k) { const P = this.party; if (k === 'world') P.world(); else if (P.open) P.leave(true); else P.cancel(); this.play(); }
+  skate(k) { const P = this.party; if (k === 'world') { P.world(); this.fresh({ go: 'world' }); } else if (P.open) P.leave(true); else P.cancel(); this.play(); }
   play() { if (this.replay.on) this.closeReplay(); if (this.closet.on) this.closet.close(); if (this.mode !== 'skate') { this.mode = 'skate'; this.game.tape.clear(); if (this.posed || !this.party.on) { this.posed = false; if (this.party.on && !this.party.open) this.party.row(); else this.toStart(); } this.hud.setZone(null, true); this.game.zone = null; this.welcome(); } this.menu.close(); this.menuChanged(); }
   // Where you start. In the big session everybody starts there, so not all on the same spot (more to the left there is a pole in the way)
   toStart() { const s = this.game.map.start, o = this.party.open ? Math.random() * 4.6 - 1.2 : 0; this.game.go({ ...s, x: s.x + Math.cos(s.yaw) * o, z: s.z - Math.sin(s.yaw) * o }); }

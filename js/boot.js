@@ -1,5 +1,6 @@
 // Loads the two outside libraries (3D graphics and friend connections), then the game.
 import { SERVER } from './config.js';
+import { newer, refresh } from './fresh.js';
 
 const CDN = [
   { three: 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', peer: 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js' },
@@ -20,6 +21,9 @@ const beat = new Promise((y) => {
   requestAnimationFrame(k);
 });
 
+// The browser may still have an old copy of the game: then get the new one before anything starts
+const old = newer(2500);
+
 (async () => {
   if (location.protocol === 'file:') return fail('Open this page from a website (or a local server), not by double clicking the file.');
   const gl = document.createElement('canvas').getContext('webgl2');
@@ -29,6 +33,6 @@ const beat = new Promise((y) => {
   const m = document.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports: { three: set.three }, integrity: { [set.three]: THREE_IS } }); document.head.append(m);
   // Friends can wait: solo works without this one. And with your own server nobody needs it.
   if (!SERVER) script(set.peer).then((y) => { if (!y) script(CDN[set === CDN[0] ? 1 : 0].peer); });
-  globalThis.BEAT = await beat;
+  globalThis.BEAT = await beat; if (await old) { const u = new URL(location.href); say('Getting the newest version...'); await refresh({ room: u.searchParams.get('room'), go: u.searchParams.get('go') }); }
   try { await import('./main.js'); } catch (e) { console.error(e); fail('Something broke while loading. Refresh the page to try again.'); }
 })();

@@ -15,7 +15,7 @@ export class Sound {
     // the very last step rounds off peaks, so nothing can crackle
     const half = c.createGain(), soft = this.end = c.createWaveShaper(), Q = new Float32Array(2049); half.gain.value = 0.5; for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); Q[i] = a < 0.75 ? x : Math.sign(x) * (0.75 + 0.22 * Math.tanh((a - 0.75) / 0.22)); } soft.curve = Q; this.out.connect(half); half.connect(soft); soft.connect(c.destination);
      this.master.connect(this.out);
-    this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 18000; this.low.connect(this.master); this.sfx = c.createGain();
+    this.low = c.createBiquadFilter(); this.low.type = 'lowpass'; this.top = Math.min(18000, c.sampleRate * 0.45); this.low.frequency.value = this.top; this.low.connect(this.master); this.sfx = c.createGain();
     // Everything but the music goes through here first. It takes the sharp part out, between 2 and 6 kHz, where ears are most sensitive
     const silk = c.createBiquadFilter(), roof = c.createBiquadFilter(); silk.type = 'highshelf'; silk.frequency.value = 2300; silk.gain.value = -7; roof.type = 'lowpass'; roof.frequency.value = 6800; roof.Q.value = 0.4; this.sfx.connect(silk); silk.connect(roof); roof.connect(this.low);
     this.mus = c.createGain(); this.mus.connect(this.master);
@@ -82,7 +82,7 @@ export class Sound {
     set(L.roll, r.roll * R[0] * (0.045 + 0.22 * s), R[1] * (0.75 + s * 0.5), 0.05); set(L.hum, r.roll * R[2] * (0.06 + 0.46 * s), 130 + 260 * s, 0.035); L.roll.r.setTargetAtTime((0.6 + s * 0.55) * this.slow, t, 0.08);
     set(L.wind, r.wind * 0.15, 320 + 460 * s, 0.14); const g = r.grind; set(L.grind, g === 'metal' ? 0.18 + 0.12 * s : 0, 950 + 350 * s, 0.04); set(L.scrape, g === 'stone' ? 0.17 + 0.12 * s : g === 'wood' ? 0.2 : 0, g === 'wood' ? 480 : 640 + 260 * s, 0.04); L.ring.g.setTargetAtTime(g === 'metal' ? 0.022 * on : 0, t, 0.05); for (const [f, b] of L.ring.tone) f.setTargetAtTime(b * (0.92 + s * 0.16) * this.slow, t, 0.08);
     set(L.slide, r.slide * 0.2, 700 + 260 * s, 0.05); const w = Math.sin(t * 0.55) * 0.5 + 0.5; set(L.sea, a.sea * (0.16 + 0.16 * w), 420 + 420 * w, 0.3); set(L.town, a.town * 0.3, 170 + 40 * w, 0.4);
-    this.low.frequency.setTargetAtTime(a.under ? 700 : this.slow < 0.8 ? 5200 : 18000, t, 0.08);
+    this.low.frequency.setTargetAtTime(a.under ? 700 : this.slow < 0.8 ? 5200 : this.top, t, 0.08);
   }
   ambience(dt, a) { // gulls by the sea, cars in the city
     if (!this.ctx || this.ctx.state !== 'running' || !a.on) return; const R = Math.random; if (a.sea > 0 && R() < dt * 0.1 * (0.3 + a.sea)) this.play('gull', { x: this.ear.x + (R() - 0.5) * 70, z: this.ear.z + (R() - 0.5) * 70, v: 0.5, far: 24, p: 0.9 + R() * 0.25 });

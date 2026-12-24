@@ -1,5 +1,6 @@
 // Remembers things on this computer: your look, board, finished challenges, records and settings.
 import { WEAR } from './gfx/person.js';
+import { VER, VERSIONS, OLD, coat } from './gfx/versions.js';
 import { good, backPay } from './game/shop.js';
 import { DECKS } from './gfx/decks.js';
 import { SHAPES } from './gfx/board.js';
@@ -13,8 +14,11 @@ const FIRST = LOOKS[0], START = ['sun', 'waves', 'check', 'flame', 'drip', 'peak
 // Looks also come from friends, so only known words and real colors get through.
 export function cleanLook(o) {
   const L = { ...FIRST }; delete L.n; if (!o || typeof o !== 'object') return L;
+  // things that became a version of something else
+  for (const k in OLD) { const m = OLD[k][o[k]]; if (m) o = { ...o, [k]: m[0], ...coat(k, m[0], m[1]) }; }
   for (const k of Object.keys(WEAR)) if (WEAR[k].includes(o[k])) L[k] = o[k];
   for (const k of ['skin', 'hairC', 'hatC', 'hat2C', 'topC', 'top2C', 'pantsC', 'pants2C', 'shoeC', 'soleC', 'extraC', 'faceC']) if (COLOR.test(o[k])) L[k] = o[k]; if (!L.faceC) L.faceC = L.extraC;
+  for (const k in VER) L[VER[k]] = Math.round(num(o[VER[k]], 0, Math.max(0, ((VERSIONS[k] || {})[L[k]] || []).length - 1), 0));
   L.pat = Math.round(num(o.pat, 0, 12, 0)); L.pic = Math.round(num(o.pic, 0, 10, 0)); L.size = Math.round(num(o.size, 0, 2, 1)); L.gloves = o.gloves ? 1 : 0; return L;
 }
 export function cleanBoard(o) {
@@ -39,8 +43,10 @@ export class Save {
     if (!old || old.learn === undefined) this.d.learn = this.first || (this.d.stats.tricks < 12 && this.d.stats.time < 240) ? 1 : 0;
     // coins came with version 1.4: older saves get them for what they already did
     if (old && old.coins === undefined) this.d.coins = backPay(this.d); this.d.coins = Math.floor(num(this.d.coins, 0, 999999, 0));
+    // version 1.6 put a few doubles together. You keep what you bought, and if you had both you get one of them paid back
+    for (const k in OLD) for (const id in OLD[k]) { const a = k + ':' + id, b = k + ':' + OLD[k][id][0]; if (!this.d.own[a]) continue; delete this.d.own[a]; if (this.d.own[b]) this.d.coins = Math.min(999999, this.d.coins + good(k, OLD[k][id][0]).p); this.d.own[b] = 1; }
     // things you only tried on go back to the shop
-    for (const k of Object.keys(WEAR)) if (good(k, this.d.look[k]) && !this.d.own[k + ':' + this.d.look[k]]) this.d.look[k] = FIRST[k];
+    for (const k of Object.keys(WEAR)) if (good(k, this.d.look[k]) && !this.d.own[k + ':' + this.d.look[k]]) { this.d.look[k] = FIRST[k]; if (VER[k]) this.d.look[VER[k]] = 0; }
     if (this.first) this.put();
   }
   put() { this.dirty = false; try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch { /* no saving here */ } }
