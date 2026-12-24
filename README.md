@@ -102,15 +102,17 @@ Press **Skate the big session** and you skate with everyone else who is on the s
 - Up to 12 people skate together. If more come, the game opens another session by itself.
 - There is no chat. You can wave, cheer, clap, dance and sit (keys 1 to 5), and see what the others land.
 - Click the list of skaters to see who is there, go to somebody, hide somebody, or change your name. New players get a made-up name, so nobody has to use a real one.
-- **Good to know:** without your own server, the browsers connect straight to each other. Someone with the know-how could look up the network (IP) address of the people they skate with, and the first skater's browser looks after the session. Turn on your own server (next part) before you share the game with strangers.
+- **Good to know:** everybody talks to the game's server, so nobody can see another player's address. If you run a copy without a server, the browsers connect straight to each other. Someone with the know-how could look up the network (IP) address of the people they skate with, and the first skater's browser looks after the session. Turn on your own server (next part) before you share the game with strangers.
 
 ## Your own server (free, about 10 minutes)
+
+**The game at https://matchafeminist.github.io/sundown-skate/ already uses its own server.** The steps below are for your own copy, or if you ever have to set it up again.
 
 With it, everybody talks to the server and nobody to each other. Nobody can see another player's address, one player can't break the session for the others, and it should also work with a VPN or on school Wi-Fi. The code is ready in the folder `server`. You only have to turn it on:
 
 1. Put the game on GitHub first (see above).
 2. Make a free account on [cloudflare.com](https://dash.cloudflare.com/sign-up).
-3. There, open **Workers & Pages**, press **Create application**, choose to import a repository, sign in with GitHub and pick `sundown-skate`.
+3. There, open **Workers & Pages**, press **Create application**, choose **GitHub**, sign in and pick `sundown-skate`. If GitHub asks which repositories Cloudflare may see, choose **Only select repositories** and pick only this one.
 4. The name has to be `sundown-skate`. Leave everything else as it is and press **Save and Deploy**.
 5. Cloudflare shows you an address like `sundown-skate.YOUR-NAME.workers.dev`. Open it. It should say "The Sundown Skate server is running."
 6. Open `js/config.js`, put the address between the quotes, with `wss://` in front, and upload the file to GitHub again:
