@@ -103,6 +103,7 @@ for (const k of ['start', 'play', 'ambience', 'ride', 'music']) { const f = Soun
 const LOUD = {
   click: 1.5, hover: 1.5, pop: 2.2, land: 1.65, catch: 3.4, flip: 2.3, push: 1.7, lock: 1.8, off: 3.3, revert: 1.55, bump: 1.3, slam: 0.75, clatter: 1.2, oof: 2.5, step: 4.2, cloth: 1.5,
   coin: 0.6, trick: 0.8, rank: 0.45, boost: 0.38, charge: 0.5, boostback: 0.6, bank: 0.52, big: 0.42, lost: 0.42, gap: 0.52, goal: 0.66, unlock: 0.48, gold: 0.63, zone: 0.46, tick: 0.54, start: 0.55, gate: 0.57, letter: 0.57, join: 0.37, leave: 0.48, win: 0.41, shutter: 2.6, rewind: 1.25, cheer: 1.5, car: 0.7, horn: 1.25,
+  bounce: 1.6, swish: 2.2, ring: 0.9, glass: 1.3, squeak: 0.7, swat: 1.5, dunk: 1.2,
 };
 const ROUGH = { 1: 1, 2: 2 }; // wood, metal
 const LADDER = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96]; // notes that always sound nice after each other
@@ -135,6 +136,14 @@ const S = {
   step: (s, a, p, o) => { const f = [900, 420, 1800, 800, 620, 1700, 900, 900, 850][o.feel] || 850; s.puff(a, { f, q: o.feel === 1 ? 2.4 : 0.9, a: 0.004, d: 0.055, v: 0.2 }); if (o.feel === 1 || o.feel === 2) s.tone(a, { f: o.feel === 1 ? 140 : 420, d: 0.05, v: 0.1 }); },
   cloth: (s, a) => { s.puff(a, { f: 1900, f1: 1100, q: 0.6, a: 0.03, d: 0.13, v: 0.16 }); },
   splash: (s, a) => { s.puff(a, { f: 600, f1: 1900, a: 0.01, d: 0.5, v: 0.9 }); s.puff(a, { type: 'lowpass', f: 420, a: 0.01, d: 0.4, v: 0.7, brown: 1 }); for (let i = 0; i < 6; i++) s.tone(a, { f: 380 + Math.random() * 500, f1: 900 + Math.random() * 600, t: 0.15 + i * 0.07, d: 0.05, v: 0.05 }); },
+  // basketball: the ball on the ground, the net, the ring, the board, shoes, a hand on the ball
+  bounce: (s, a, p, o) => { const k = 0.25 + 0.75 * (o.k ?? 0.5); s.tone(a, { f: 168 * p, f1: 82 * p, a: 0.003, d: 0.1, v: 0.75 * k }); s.tone(a, { type: 'triangle', f: 330 * p, f1: 240, a: 0.003, d: 0.045, v: 0.16 * k }); s.puff(a, { f: 640, q: 0.9, a: 0.003, d: 0.045, v: 0.34 * k }); },
+  swish: (s, a) => { s.puff(a, { f: 1500, f1: 2500, q: 0.7, a: 0.03, h: 0.02, d: 0.17, v: 0.3 }); s.puff(a, { f: 900, q: 0.8, t: 0.05, a: 0.03, d: 0.2, v: 0.2 }); },
+  ring: (s, a, p, o) => { const k = 0.25 + 0.75 * (o.k ?? 0.4); for (const [f, v, d] of [[212, 0.34, 0.24], [430, 0.15, 0.2], [655, 0.06, 0.14]]) s.tone(a, { f: f * p, a: 0.004, d, v: v * k }); s.puff(a, { f: 700, q: 0.9, a: 0.003, d: 0.05, v: 0.4 * k }); },
+  glass: (s, a, p, o) => { const k = 0.3 + 0.7 * (o.k ?? 0.4); s.tone(a, { type: 'triangle', f: 150 * p, f1: 105, a: 0.003, d: 0.13, v: 0.5 * k }); s.puff(a, { f: 520, q: 0.8, a: 0.003, d: 0.08, v: 0.5 * k }); s.tone(a, { f: 390, a: 0.004, d: 0.1, v: 0.08 * k }); },
+  squeak: (s, a, p) => { const f = 980 + Math.random() * 180; s.tone(a, { type: 'triangle', f: f * p, f1: f * 1.18, a: 0.015, d: 0.06, v: 0.06 }); s.puff(a, { f: 1000, q: 1.4, a: 0.01, d: 0.07, v: 0.16 }); },
+  swat: (s, a) => { s.puff(a, { f: 780, q: 0.8, a: 0.003, d: 0.06, v: 0.8 }); s.tone(a, { type: 'triangle', f: 240, f1: 130, a: 0.003, d: 0.07, v: 0.45 }); },
+  dunk: (s, a) => { S.ring(s, a, 0.8, { k: 1 }); S.glass(s, a, 0.8, { k: 1 }); s.tone(a, { f: 92, f1: 52, a: 0.004, d: 0.28, v: 0.6 }); S.swish(s, a); },
   // little rewards
   trick: (s, a, p, o) => { s.note('vib', LADDER[Math.min(LADDER.length - 1, o.n || 0)], { v: 0.1, bus: a }); },
   bank: (s, a, p, o) => { const n = Math.min(4, o.n || 1); [72, 76, 79, 83, 86].slice(0, 1 + n).forEach((m, i) => s.note('keys', m, { t: i * 0.055, v: 0.28, bus: a })); },
