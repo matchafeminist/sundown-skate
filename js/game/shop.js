@@ -1,5 +1,6 @@
 // Coins and the shop. You earn coins by skating and spend them on clothes. They never cost real money.
 // What an item costs is written next to it: tops, pants, shoes and extras in js/gfx/clothes.js, hats and glasses in js/gfx/hats.js.
+// Its colors are in js/gfx/versions.js. You buy a thing once and get all of its versions.
 import { ITEMS } from '../gfx/person.js';
 import { rng } from '../util.js';
 
@@ -18,7 +19,7 @@ const RACK = 6, OFF = 0.3; // things on the rack of the day, and how much cheape
 
 // Everything you can buy: { k: kind, v: name in the code, n: name, p: price, b: brand, c: its colors }
 export const GOODS = Object.entries(ITEMS).flatMap(([k, L]) => Object.entries(L).filter(([, o]) => o.p).map(([v, o]) => ({ k, v, n: o.n, p: o.p, b: o.b, c: o.c })));
-// Finished looks in the shop. One tap tries everything on
+// Finished looks in the shop. One tap tries everything on. i = which version, when it is not the first one
 export const BOOK = [
   { n: 'Quiet and washed', b: 'moln', w: { top: 'molnlong', pants: 'mud', shoes: 'runner', hat: 'none', extra: 'none', face: 'none' } },
   { n: 'Front row', b: 'val', w: { top: 'valhood', pants: 'valsweat', shoes: 'triple', hat: 'valcap', extra: 'crisps', face: 'none' } },
@@ -27,7 +28,7 @@ export const BOOK = [
   { n: 'Photo day', b: 'deal', w: { top: 'dealnana', pants: 'knees', shoes: 'suede', hat: 'dealbean', extra: 'wallet', face: 'none' } },
   { n: 'Head to otter', b: 'otter', w: { top: 'otterhood', pants: 'otterpant', shoes: 'splash', hat: 'none', extra: 'none', face: 'none' } },
   { n: 'Nobody special', b: 'nie', w: { top: 'niepaint', pants: 'splat', shoes: 'split', hat: 'none', extra: 'none', face: 'none' } },
-  { n: 'Stayed in bed', b: 'nie', w: { top: 'nieduvet', pants: 'linen', shoes: 'splitw', hat: 'none', extra: 'none', face: 'veil' } },
+  { n: 'Stayed in bed', b: 'nie', w: { top: 'nieduvet', pants: 'linen', shoes: 'split', hat: 'none', extra: 'none', face: 'veil' }, i: { shoes: 1 } },
   { n: 'Last bus home', b: 'nitebus', w: { top: 'niteshell', pants: 'strap', shoes: 'boots', hat: 'bala', extra: 'sling', face: 'none' } },
   { n: 'Always on holiday', b: 'costa', w: { top: 'resort', pants: 'linen', shoes: 'loafer', hat: 'straw', extra: 'pearls', face: 'none' } },
 ];
