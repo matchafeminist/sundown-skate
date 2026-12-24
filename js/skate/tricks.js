@@ -98,7 +98,7 @@ export const LIP_KEYS = { '': 'axle', u: 'rock', d: 'tail', l: 'smithst', r: 'fe
 
 // ---- the rest ---------------------------------------------------------------------------------------------------------
 export const MORE = {
-  ollie: { n: 'Ollie', p: 20 }, nollie: { n: 'Nollie', p: 40 }, manual: { n: 'Manual', p: 50 }, nosemanual: { n: 'Nose Manual', p: 80 }, revert: { n: 'Revert', p: 40 }, wallride: { n: 'Wallride', p: 150 }, wallie: { n: 'Wallie', p: 90 },
+  ollie: { n: 'Ollie', p: 20 }, nollie: { n: 'Nollie', p: 40 }, manual: { n: 'Manual', p: 50 }, nosemanual: { n: 'Nose Manual', p: 80 }, revert: { n: 'Revert', p: 40 }, dropin: { n: 'Drop In', p: 40 }, wallride: { n: 'Wallride', p: 150 }, wallie: { n: 'Wallie', p: 90 },
   boneless: { n: 'Boneless', p: 120 }, nocomply: { n: 'No Comply', p: 140 }, hippy: { n: 'Hippy Jump', p: 160 }, fastplant: { n: 'Fastplant', p: 150 },
 };
 export const PLANT_KEYS = { '': 'boneless', d: 'nocomply', u: 'hippy', l: 'boneless', r: 'boneless', ul: 'fastplant', ur: 'fastplant', dl: 'nocomply', dr: 'nocomply' };

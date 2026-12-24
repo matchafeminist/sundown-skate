@@ -27,7 +27,7 @@ export class Skater {
     this.p = h ? [h.x, h.y, h.z] : [q.x, q.y, q.z]; this.u = u.slice(); this.f = V.norm(V.flat([Math.sin(q.yaw), 0, Math.cos(q.yaw)], u)); this.v = [0, 0, 0];
     this.mode = 'ride'; this.feel = h ? h.feel : 0; this.lean = 0; this.crouch = 0; this.charge = 0; this.push = -1; this.slide = 0; this.lift = 0; this.pivot = null; this.sw = false; // sw: riding the other way round on purpose
     this.air = null; this.flip = null; this.grab = null; this.grind = null; this.man = null; this.stall = null; this.wall = null; this.doll = null; this.live = null;
-    this.land = { t: 9, q: '', v: 0 }; this.pop = 9; this.popNose = false; this.gYaw = 0; this.gPitch = 0; this.gRoll = 0; this.want = 0; this.wantDir = ''; this.wantUp = 0; this.wantPlant = 0; this.curve = 0; this.still = 0; this.stuck = 0; this.wob = 0; this.foot = null; this.down = 0; this.held = false; this.after0 = 0; this.dirLock = 0; this.manWait = 0; this.railRest = 0; this.lastRail = null;
+    this.land = { t: 9, q: '', v: 0 }; this.pop = 9; this.popNose = false; this.gYaw = 0; this.gPitch = 0; this.gRoll = 0; this.want = 0; this.wantDir = ''; this.wantUp = 0; this.wantPlant = 0; this.curve = 0; this.still = 0; this.stuck = 0; this.wob = 0; this.foot = null; this.down = 0; this.held = false; this.after0 = 0; this.dirLock = 0; this.manWait = 0; this.railRest = 0; this.lastRail = null; this.skid = null; this.turnWait = 0; this.dropT = 0; this.dropArm = false;
     this.safe = [{ x: this.p[0], y: this.p[1], z: this.p[2], yaw: q.yaw }]; this.safeT = 0;
     if (!quiet) this.say('place', {});
   }
@@ -60,7 +60,7 @@ export class Skater {
     // You may keep holding W to push while you do tricks: W only counts for a trick when you press it just for that
     if (y > 0.3) { if (!this.fwd) { this.fwd = this.u[1] < 0.93 || this.mode === 'air' ? 2 : 1; this.fwdT = 0; this.meant = this.fwd === 2 || i.ollie || this.charge > 0 || !!this.man || this.mode === 'grind' || this.mode === 'stall'; } this.fwdT += dt; if (!this.meant && this.fwdT > 0.3) y = 0; } else this.fwd = 0; this.iy = y; this.dir = dirOf(i.x, y);
     if (this.mode === 'bail') return this.fallen(dt, i);
-    if (this.mode === 'foot') { walkStep(this, dt, i); return; }
+    if (this.mode === 'foot') { if (this.hoop) this.hoop.step(this, dt, i); else walkStep(this, dt, i); return; }
     for (const k of i.taps || []) this.tap(k, i);
     if (this.mode === 'foot') return;
     // hold to crouch, let go to pop
@@ -81,14 +81,15 @@ export class Skater {
   tap(k, i) {
     const m = this.mode, d = this.dir;
     if (k === 'flip') {
-      if (m === 'air') this.kick(d); else if (m === 'ride' || m === 'grind' || m === 'wall') { this.jump(Math.max(0.35, this.charge), null, true); this.kick(d); this.dirLock = 0.3; } else if (m === 'stall') this.dropIn(true, d);
+      if (m === 'air') this.kick(d); else if (m === 'ride' || m === 'grind' || m === 'wall') { this.jump(Math.max(0.35, this.charge), null, true); this.kick(d); this.dirLock = 0.3; } else if (m === 'stall') this.stall.deck ? this.dropOff(true, d) : this.dropIn(true, d);
     } else if (k === 'grab') {
       if (m === 'air') this.reachFor(d);
-      else if (m === 'ride') { if (this.u[1] < 0.8 && this.v[1] > 1) this.wantPlant = 0.8; else this.plant(PLANT_KEYS[d] || 'boneless'); } else if (m === 'stall' && !LIPS[this.stall.id].plant) this.setStall(d === 'd' ? 'eggplant' : 'invert');
+      else if (m === 'ride') { if (this.u[1] < 0.8 && this.v[1] > 1) this.wantPlant = 0.8; else this.plant(PLANT_KEYS[d] || 'boneless'); } else if (m === 'stall' && !this.stall.deck && !LIPS[this.stall.id].plant) this.setStall(d === 'd' ? 'eggplant' : 'invert');
     } else if (k === 'grind') {
+      this.dropArm = m === 'ride' && this.speed < 1.6; if (this.dropArm && this.setDrop()) return;
       this.wantUp = this.want > 0 && this.wantDir === d ? 1 : 0; this.want = 0.42; this.wantDir = d;
       if (m === 'grind' && this.grind.t > 0.12) this.regrind(d); else if (m === 'ride') this.manWait = 0.0001;
-    } else if (k === 'nollie') { if (m === 'ride' && !i.ollie) this.turnAround(); } else if (k === 'board') { if (m === 'ride' || (m === 'stall')) this.stepOff(); } else if (k === 'boost') this.boost();
+    } else if (k === 'nollie') { if (m === 'ride' && !i.ollie) { if (this.speed > 1.5) this.turnWait = 0.08; else this.turnAround(); } } else if (k === 'board') { if (m === 'ride' || (m === 'stall')) this.stepOff(); } else if (k === 'boost') this.boost();
   }
   // A short, strong push. You have two, and tricks fill them up again
   boost() {
@@ -98,13 +99,20 @@ export class Skater {
 
   // ---- rolling -------------------------------------------------------------------------------------------
   ride(h, i) {
+    // S + Shift: the board goes sideways and you slide until you stand still
+    const both = i.nollie && i.y < -0.4 && !this.man && !i.ollie && !this.pivot && this.u[1] > 0.8;
+    if (this.turnWait > 0) { this.turnWait -= h; if (both || i.ollie) this.turnWait = 0; else if (this.turnWait <= 0) this.turnAround(); }
+    if (!both) { if (this.skid && !this.skid.done && this.speed < 1.3) this.say('skidstop', { v: this.skid.v }); this.skid = null; } else if (!this.skid && this.speed > 1.5) { this.skid = { t: 0, dir: (this.goofy ? -1 : 1) * (this.along < 0 ? -1 : 1), v: this.speed, done: false }; this.turnWait = 0; this.push = -1; this.say('skid', { v: this.speed }); }
+    const sk = this.skid; if (sk) sk.t += h;
+    // you held the grind button before you got to the edge
+    if (!i.grind) this.dropArm = false; else if (this.dropArm && this.speed < 1 && !this.man && (this.dropT -= h) <= 0) { this.dropT = 0.12; if (this.setDrop()) return undefined; }
     const s = this.s; let { p, u, f, v } = this, sp = V.dot(v, f), spd = Math.abs(sp);
     const steep = 1 - u[1], man = this.man, soft = this.feel === FEEL.grass || this.feel === FEEL.sand, pv = this.pivot;
     // turning
     const want = man ? i.x * 0.22 : i.x;
     this.lean = damp(this.lean, want, 10, h);
     let rate = this.lean * Math.min(Math.max(spd / K.turn, 2.7 * (1 - spd / 1.5)), (K.carve * (1 + steep * 1.3)) / Math.max(spd, 0.5));
-    if (i.y < -0.4 && spd > 3.5) rate *= 0.75;
+    if (sk) rate *= 0.45; else if (i.y < -0.4 && spd > 3.5) rate *= 0.75;
     if (pv) { // sliding the board around half a turn
       const a = (PI * h) / 0.3 * pv.dir; pv.a += Math.abs(a); f = V.norm(V.flat(V.spin(f, u, a), u)); v = V.mul(v, 1 - 0.45 * h);
       if (pv.a >= PI) { this.pivot = null; const vt = V.len(v), sg = V.dot(v, f) < 0 ? -1 : 1; if (vt > 0.05) f = V.mul(V.norm(V.flat(v, u)), sg); this.sw = !pv.auto && sg < 0; this.say('revert', {}); }
@@ -113,8 +121,8 @@ export class Skater {
     if (!pv && steep > 0.12 && spd < 2.2) { const dn = V.flat([0, -1, 0], u), r = V.cross(f, u), k = V.dot(dn, r) * (sp >= 0 && f[1] < 0.35 ? 1 : f[1] > 0 ? -1 : 1); f = V.norm(V.flat(V.spin(f, u, -clamp(k * 1.6 * (1 - spd / 2.2), -2, 2) * h), u)); }
     // forces along the board
     if (!pv) {
-      const fr = (ROLL[this.feel] ?? 0.15) * (spd < 0.05 ? 0 : 1), brake = i.y < -0.4 && !man && !i.ollie && !(u[1] < 0.88 && (v[1] > 0 || i.grind || this.want > 0)) ? K.brake * (spd > 4 && Math.abs(i.x) > 0.4 ? 1.7 : 1) : 0;
-      this.slide = damp(this.slide, brake && spd > 4 && Math.abs(i.x) > 0.4 ? 1 : 0, 9, h);
+      const fr = (ROLL[this.feel] ?? 0.15) * (spd < 0.05 ? 0 : 1), brake = sk ? K.skid * clamp(sk.t / 0.16) * (soft ? 0.6 : 1) : i.y < -0.4 && !man && !i.ollie && !(u[1] < 0.88 && (v[1] > 0 || i.grind || this.want > 0)) ? K.brake * (spd > 4 && Math.abs(i.x) > 0.4 ? 1.7 : 1) : 0;
+      this.slide = damp(this.slide, sk ? (spd > 0.4 ? 1 : 0) : brake && spd > 4 && Math.abs(i.x) > 0.4 ? 1 : 0, sk ? 14 : 9, h);
       let a = -G * f[1]; const lose = fr + K.drag * spd * spd * (this.crouch > 0.5 ? 0.75 : 1) + brake;
       // pushing
       const canPush = !man && !i.ollie && u[1] > 0.86 && spd < K.topPush && f[1] * Math.sign(sp || 1) < 0.3;
@@ -126,6 +134,7 @@ export class Skater {
       sp += a * h; sp = sp > 0 ? Math.max(0, sp - lose * h) : Math.min(0, sp + lose * h);
       if (this.boostT > 0 && spd < 14) sp += (sp < -0.3 ? -1 : 1) * (K.boost / 0.6) * h * clamp((14 - spd) / 4);
       if (Math.abs(sp) < 0.12 && Math.abs(a) < 0.35 && this.push < 0 && !(this.boostT > 0)) sp = 0;
+      if (sk && !sk.done && Math.abs(sp) < 0.15) { sk.done = true; this.say('skidstop', { v: sk.v }); }
       v = V.mul(f, sp);
     } else v = V.mad(v, V.flat([0, -G, 0], u), h);
     spd = V.len(v); const tr = spd > 0.02 ? V.mul(v, 1 / spd) : f;
@@ -213,6 +222,7 @@ export class Skater {
 
   // ---- popping ----------------------------------------------------------------------------------------------
   jump(power, plant, still) {
+    if (this.stall) { if (this.stall.deck) { this.v = V.mul(this.stall.n, 1.5); this.p = V.mad(this.p, this.stall.n, 0.2); } else if (this.live) this.trick(this.live.n, this.live.p, 'stall', { id: this.stall.id, rail: this.stall.rail.id || this.stall.rail.name }); this.live = null; this.stall = null; }
     const m = this.mode, { u } = this; let v = this.v.slice(), nose = !!this.i.nollie && !plant; if (this.man && this.man.id === 'nosemanual') nose = true;
     const k = lerp(K.ollieMin, K.ollieMax, clamp(power)) * (nose ? 0.94 : 1) * (this.feel === FEEL.grass || this.feel === FEEL.sand ? 0.72 : 1) * lerp(1, 0.42, clamp((0.75 - u[1]) / 0.6)), st = this.stance(nose);
     if (m === 'grind') { this.endGrind(true); v = this.v.slice(); const r = V.cross(V.norm([v[0], 0, v[2]]), UP); v = V.mad(v, UP, k * 0.86); if (Math.abs(this.i.x) > 0.3) v = V.mad(v, r, this.i.x * 1.5); else if (this.outSide) v = V.mad(v, this.outSide, 0.25); } else if (m === 'wall') { const n = this.wall.n; v = V.mad(V.mad(v, n, 2.7), UP, k * 0.8); this.endWall(); this.trick('Wallie', MORE.wallie.p, 'wall'); } else {
@@ -232,7 +242,7 @@ export class Skater {
 
   startAir(from, stance, x) {
     const f0 = this.f.slice(); if (this.man) this.endManual(false);
-    this.mode = 'air'; this.lift = 0; this.pivot = null; this.push = -1;
+    this.mode = 'air'; this.lift = 0; this.pivot = null; this.skid = null; this.push = -1;
     this.air = { t: 0, spin: 0, sv: 0, wind: 0, from, flips: [], grabs: [], stance: stance ?? this.stance(false), chest: this.chest, p0: this.p.slice(), y0: this.p[1], top: this.p[1], vert: null, f0, look: 0, held: x ? Math.sign(x) : 0, free: true, plant: null, popped: false, speed: this.speed };
     if (from === 'lip') this.offTheLip();
     this.guess = this.predict();
@@ -434,6 +444,7 @@ export class Skater {
   }
   setStall(id) { const s = this.stall; s.id = id; s.t = 0; s.n = s.n || UP; this.live = { n: LIPS[id].n, p: LIPS[id].p, k: 'stall', bal: 0 }; this.say('stall', { id, rail: s.rail.id || s.rail.name }); }
   stalling(h, i) {
+    if (this.stall.deck) return this.atEdge(h, i);
     const s = this.stall, T = LIPS[s.id]; s.t += h; s.slip *= Math.exp(-5 * h); s.s += s.slip * h; const a = this.s.along(s.rail, s.rail.closed ? s.s : clamp(s.s, 0, s.rail.len)); this.p = a.p; this.u = UP.slice(); this.f = V.mul(s.n, -s.back); this.v = [0, 0, 0];
     const min = T.plant ? 0.85 : 0.32, max = T.plant ? 1.5 : 2.6, on = T.plant ? i.grab : i.grind; this.live = { n: T.n, p: T.p + Math.max(0, s.t - 0.4) * 60, k: 'stall', bal: T.plant ? 0 : s.bal };
     if (!T.plant && this.tip(s, h * 0.5, i.x, 0.9)) { this.live = null; this.stall = null; this.startAir('edge'); this.v = V.mul(s.n, 1.6); this.bail('balance'); return; }
@@ -444,6 +455,49 @@ export class Skater {
     const a = V.mad(V.mad(this.p, s.n, 0.55), UP, -0.4), w = this.s.ray(a[0], a[1], a[2], -s.n[0], 0, -s.n[2], 1.1);
     if (pop || !w || w.n[1] > 0.95) { this.mode = 'ride'; this.u = UP.slice(); this.v = V.mul(s.n, 0.8); this.f = V.mul(s.n, T.out * s.back); this.charge = 0.6; this.jump(0.7); if (pop) this.kick(d); return; }
     const n = w.n.slice(), dn = V.norm(V.flat([0, -1, 0], n)); this.mode = 'ride'; this.p = [w.x, w.y, w.z]; this.u = n; this.f = V.mul(dn, T.out * s.back); this.v = V.mul(dn, 2.1); this.sw = false; this.feel = w.feel; this.land = { t: 0, q: 'clean', v: 1, ramp: true }; this.lift = 0; this.say('dropin', {});
+  }
+
+  // ---- dropping in from the top --------------------------------------------------------------------------------------------------
+  // The closest edge around you: the top of a ramp, a ledge, a wall. Gives back where it is, which way is out and what is below
+  findEdge() {
+    const { p, u, s } = this; if (u[1] < 0.93 || this.feel === FEEL.grass || this.feel === FEEL.sand || this.feel === FEEL.water) return null;
+    const go = V.dot(this.v, this.f) < -0.2 ? -1 : 1, h = V.norm([this.f[0] * go, 0, this.f[2] * go]), N = 24, D = (a) => [Math.sin(a), 0, Math.cos(a)];
+    // how far is it that way? 9 = no edge there
+    const reach = (a) => {
+      const d = D(a), at = (r, y) => { const q = s.ground(p[0] + d[0] * r, y + 0.25, p[2] + d[2] * r, 0.38); return !q || (q.n[1] < 0.95 && V.dot(q.n, d) > 0) ? 1 : q.n[1] < 0.95 || q.y > y + 0.09 ? null : q; };
+      let y = p[1], r0 = 0; for (let r = 0.1; r < 1.2; r += 0.1) { const q = at(r, y); if (!q) return [9, y]; if (q !== 1) { y = q.y; r0 = r; continue; } let r1 = r; for (let k = 0; k < 6; k++) { const m = (r0 + r1) / 2, g = at(m, y); if (g && g !== 1) { r0 = m; y = g.y; } else r1 = m; } return [r1, y]; } return [9, y];
+    };
+    const R = []; for (let k = 0; k < N; k++) R.push(reach((k * TAU) / N)[0]); let best = null, b = 9;
+    for (let k = 0; k < N; k++) { if (R[k] > 2 || R[k] > R[(k + 1) % N] || R[k] > R[(k + N - 1) % N]) continue; const c = R[k] + 0.45 * (1 - V.dot(D((k * TAU) / N), h)); if (c < b) { b = c; best = (k * TAU) / N; } }
+    if (best === null) return null; for (let w = PI / 24; w > 0.01; w /= 2) { const l = reach(best - w)[0], m = reach(best)[0], r = reach(best + w)[0]; if (l < m && l <= r) best -= w; else if (r < m) best += w; }
+    const [r, y] = reach(best), n = D(best), e = [p[0] + n[0] * r, y, p[2] + n[2] * r]; if (r > 2) return null;
+    // room for you and the board? No wall, fence or handrail in the way
+    if (s.ray(p[0], p[1] + 0.35, p[2], n[0], 0, n[2], r + 0.85) || s.ray(p[0], p[1] + 1.1, p[2], n[0], 0, n[2], r + 0.7) || s.bar([e[0], y + 0.25, e[2]], [e[0], y + 1.2, e[2]], 0.2)) return null;
+    const a = V.mad(V.mad(e, n, 0.6), UP, -0.4), copy = (c) => c && { x: c.x, y: c.y, z: c.z, n: c.n.slice(), feel: c.feel }, w = copy(s.ray(a[0], a[1], a[2], -n[0], 0, -n[2], 0.95)), o = V.mad(e, n, 0.35), q = copy(s.ground(o[0], y + 0.1, o[2], 40));
+    if (w && V.dot(w.n, n) > 0.4 && w.n[1] > -0.05 && w.n[1] < 0.9 && w.feel !== FEEL.water && (w.n[1] > 0.1 || s.findRail(e, 0.5, (c) => c.rail.kind === 'coping'))) return { n, e, w: { p: [w.x, w.y, w.z], n: w.n.slice(), feel: w.feel }, h: 0 };
+    if (!q || q.feel === FEEL.water || (this.world.keepOut && this.world.keepOut(q.x, q.y, q.z))) return null;
+    if (y - q.y < 0.6 && q.n[1] < 0.96 && V.dot(q.n, n) > 0.2) return { n, e, w: { p: [q.x, q.y, q.z], n: q.n.slice(), feel: q.feel }, h: 0 };
+    const fall = y - q.y; if (fall < 0.14) return null;
+    // and room to land in
+    return s.ray(o[0], q.y + 0.5, o[2], n[0], 0, n[2], 0.7 + 1.9 * Math.sqrt((2 * fall) / G)) ? null : { n, e, w: null, h: fall };
+  }
+  // Put the tail on the edge. The rest of the board hangs over it. Let go of the button to drop in
+  setDrop() {
+    const E = this.findEdge(); if (!E) return false; if (this.man) this.endManual(true);
+    this.mode = 'stall'; this.push = -1; this.pivot = null; this.skid = null; this.manWait = 0; this.want = 0; this.dropArm = false; this.live = null; this.charge = 0; this.slide = 0;
+    this.stall = { deck: true, rail: null, s: 0, id: 'tail', n: E.n, t: 0, bal: 0, bv: 0, back: 1, slip: 0, E, from: this.p.slice(), lean: 0 }; this.v = [0, 0, 0]; this.say('setdrop', { ramp: !!E.w }); return true;
+  }
+  atEdge(h, i) {
+    const s = this.stall, E = s.E, k = clamp(s.t / 0.26), q = k * k * (3 - 2 * k); s.t += h; this.p = V.mad(V.lerp(s.from, E.e, q), UP, Math.sin(q * PI) * 0.07); this.u = UP.slice(); this.f = E.n.slice(); this.v = [0, 0, 0];
+    if (s.t < 0.36) return; if (!s.lean) { if (i.y < -0.4) { if (!i.grind) { this.stall = null; this.mode = 'ride'; this.p = V.mad(E.e, E.n, -0.45); const g = this.s.ground(this.p[0], this.p[1] + 0.3, this.p[2], 0.6); if (g) { this.p = [g.x, g.y, g.z]; this.u = g.n.slice(); this.f = V.norm(V.flat(E.n, this.u)); } } return; } if (i.grind && !(i.y > 0.5) || i.ollie) return; }
+    // lean on the front foot: the board tips over the edge
+    s.lean = Math.min(1, s.lean + h / 0.22); const deg = E.w ? Math.min(84, Math.acos(clamp(E.w.n[1], 0, 1)) / DEG) : 26; this.gPitch = -(LIPS.tail.pitch + deg) * s.lean * s.lean; if (s.lean >= 1) this.dropOff();
+  }
+  dropOff(pop, d) {
+    const s = this.stall, { E } = s, n = E.n; if (s.t < 0.26) return; if (pop) { this.jump(0.7, null, true); this.kick(d); return; }
+    this.stall = null; this.live = null; this.railRest = 0.5; this.lift = 0; this.sw = false; this.trick('Drop In', MORE.dropin.p + Math.min(3, E.h) * 30, 'dropin'); this.say('dropin', { h: E.h });
+    if (E.w) { const w = E.w, dn = V.norm(V.flat(V.add([0, -1, 0], V.mul(n, 0.3)), w.n)); this.mode = 'ride'; this.p = w.p.slice(); this.u = w.n.slice(); this.f = dn; this.v = V.mul(dn, 2.3); this.feel = w.feel; this.gPitch = 0; this.land = { t: 0, q: 'clean', v: 1.5, ramp: true }; return; }
+    this.gPitch = -26; this.p = V.mad(E.e, n, 0.36); this.u = UP.slice(); this.f = n.slice(); this.v = V.mad([0, -0.4, 0], n, 1.9); this.startAir('edge', '');
   }
 
   // ---- walls -------------------------------------------------------------------------------------------------------------------
@@ -493,7 +547,7 @@ export class Skater {
   settle(dt, i) {
     this.land.t += dt; this.pop += dt; this.want = Math.max(0, this.want - dt); this.wantPlant = Math.max(0, this.wantPlant - dt); this.dirLock = Math.max(0, this.dirLock - dt); this.railRest = Math.max(0, this.railRest - dt); this.wob = Math.max(0, this.wob - dt * 1.6); this.rise = (this.rise ?? 9) + dt;
       this.crouch = damp(this.crouch, this.mode === 'air' ? 0 : i.ollie ? 0.35 + 0.65 * this.charge : this.land.t < 0.35 ? clamp(this.land.v / 9) * (1 - this.land.t / 0.35) : 0, 14, dt);
-    const T = this.grind ? GRINDS[this.grind.id] : null, sd = this.grind ? this.grind.side * this.grind.back : 1; this.gYaw = damp(this.gYaw, T ? T.yaw * sd : 0, T ? 20 : 15, dt); this.gPitch = damp(this.gPitch, T ? T.pitch * (this.grind.back > 0 ? 1 : 1) : this.man ? (this.man.id === 'manual' ? 13 + this.man.bal * 7 : -13 - this.man.bal * 7) : 0, 16, dt); this.gRoll = damp(this.gRoll, T ? T.roll * sd : 0, 18, dt);
+    const T = this.grind ? GRINDS[this.grind.id] : null, sd = this.grind ? this.grind.side * this.grind.back : 1; if (this.mode !== 'ride') { this.skid = null; this.turnWait = 0; } this.gYaw = damp(this.gYaw, T ? T.yaw * sd : this.skid ? 84 * this.skid.dir : 0, T ? 20 : this.skid ? 13 : 15, dt); if (!(this.stall && this.stall.deck)) this.gPitch = damp(this.gPitch, T ? T.pitch * (this.grind.back > 0 ? 1 : 1) : this.man ? (this.man.id === 'manual' ? 13 + this.man.bal * 7 : -13 - this.man.bal * 7) : 0, 16, dt); this.gRoll = damp(this.gRoll, T ? T.roll * sd : 0, 18, dt);
     if (this.manWait > 0 && this.mode === 'ride') { this.manWait += dt; if (!i.grind) this.manWait = 0; else if (this.manWait > 0.05 && this.speed > 0.8 && this.u[1] > 0.9 && !this.man && this.land.t > 0.02) { const nose = this.iy > 0.4, sg = Math.random() < 0.5 ? -1 : 1; this.man = { id: nose ? 'nosemanual' : 'manual', t: 0, bal: 0.06 * sg, bv: 0.2 * sg, len: 0, stance: this.stance(false) }; this.push = -1; this.manWait = 0; this.live = { n: MORE[this.man.id].n, p: MORE[this.man.id].p, k: 'manual', bal: 0 }; this.say('manual', { id: this.man.id }); } }
     if (this.mode === 'ride' && this.u[1] > 0.93 && this.feel !== FEEL.sand && this.feel !== FEEL.grass && !this.world.keepOut?.(...this.p)) { this.safeT += dt; if (this.safeT > 0.5) { this.safeT = 0; const l = this.safe[this.safe.length - 1]; if (V.dist([l.x, l.y, l.z], this.p) > 1.5) { this.safe.push({ x: this.p[0], y: this.p[1] + 0.1, z: this.p[2], yaw: Math.atan2(this.v[0] || this.f[0], this.v[2] || this.f[2]) }); if (this.safe.length > 6) this.safe.shift(); } } } else this.safeT = 0;
   }

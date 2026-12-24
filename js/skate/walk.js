@@ -6,7 +6,7 @@ const UP = [0, 1, 0], WALK = 3.3, RUN = 5.4, G = 11, STEP = 0.46; // STEP: the h
 
 export function startWalk(sk) {
   const f = sk.f, v = sk.v, back = V.dot(v, f) < 0 ? -1 : 1; if (sk.live) sk.live = null;
-  sk.mode = 'foot'; sk.man = null; sk.pivot = null; sk.stall = null; sk.push = -1; sk.u = UP.slice();
+  sk.mode = 'foot'; sk.man = null; sk.pivot = null; sk.stall = null; sk.skid = null; sk.slide = 0; sk.push = -1; sk.u = UP.slice();
   sk.foot = { yaw: Math.atan2(f[0] * back, f[2] * back), on: true, vy: 0, air: 0, ph: 0, spd: V.len(v), climb: null, ladder: null, t: 0, vis: sk.p[1], ask: 0, sit: 0, fallY: sk.p[1], rest: 0.2, roll: -1 }; sk.v = [v[0] * 0.7, 0, v[2] * 0.7]; sk.say('off board', {});
 }
 export function getOn(sk) {
