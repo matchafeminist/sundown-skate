@@ -100,6 +100,11 @@ A good line gets a name: Nice (300 points), Sick (900), Wild (2,000), Insane (4,
 
 If you use another name for the repository, also change the two `https://` addresses near the top of `index.html`. They are only for the picture that shows up when you send someone the link.
 
+## Codes
+At the bottom of the settings, players can type a code and get coins. Each code works once.
+
+- **To add one,** open `js/game/codes.js` and follow the three lines at the top. Only the code's fingerprint goes in the file, never the code itself, because everybody can read the files of a web page.
+
 ## The big session
 
 Press **Skate the big session** and you skate with everyone else who is on the same map. You start skating right away, and the others show up as soon as the game has found them.
@@ -200,6 +205,8 @@ How skating feels is in `js/config.js`. Change a number, refresh, and try it. Go
 | `js/game/coach.js`, `js/gfx/teach.js` | The lessons, and the things they put in the world |
 | `js/game/party.js`, `js/game/refs.js`, `js/net.js` | Friends, and the rules of the games with friends |
 | `js/game/session.js` | The big session: finds a room, and lets somebody else take over |
+| `js/game/crowd.js` | Counts the people in the big session for the main menu |
+| `js/game/codes.js` | Codes that give coins |
 | `js/wire.js` | Talks to your own server |
 | `server/`, `wrangler.jsonc` | Your own server, and its settings |
 | `js/game/shop.js` | What things cost, and what gives you coins |
