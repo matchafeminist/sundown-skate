@@ -28,7 +28,7 @@ Things to do:
 - **6 downhill races** with bronze, silver and gold.
 - **28 golden wheels** hidden in odd places. Get off your board and climb if you can not reach one.
 - **A closet** with clothes, hair, hats and 26 board designs. A lot of it is free from the start.
-- **Sundown Supply, the shop:** 104 designer and streetwear things from 9 made-up brands, and 10 finished looks you can try on with one tap. You pay with coins, and you get coins for good lines, challenges, races, golden wheels and new tricks. Six things are cheaper every day. The shop is in the main menu, in the closet, and on both maps (press G at the counter).
+- **Sundown Supply, the shop:** 101 designer and streetwear things from 10 made-up brands, in 557 versions, and 10 finished looks you can try on with one tap. You pay with coins, and you get coins for good lines, challenges, races, golden wheels and new tricks. Six things are cheaper every day. The shop is in the main menu, in the closet, and on both maps (press G at the counter).
 - **Replays:** slow down your last trick, move the camera, save a picture or a clip.
 - **8 calm songs.** Skip to the next one, or stay on the one you like.
 
@@ -91,7 +91,12 @@ A good line gets a name: Nice (300 points), Sick (900), Wild (2,000), Insane (4,
 5. Go to **Settings**, then **Pages**. Under **Source** pick **Deploy from a branch**, pick the branch **main** and the folder **/ (root)**, and press **Save**.
 6. Wait a minute or two, then open `https://YOUR-USERNAME.github.io/sundown-skate/`.
 
-**To update the game later:** open the repository, press **Add file**, then **Upload files**, and drag the changed files in again. Browsers keep old files for about 10 minutes, so refresh if you still see the old version.
+**To update the game later:** open the repository, press **Add file**, then **Upload files**, and drag the changed files in again.
+
+- **Every time, make the number `BUILD` in `js/config.js` one higher.** The game compares it with the website and gets the new files by itself.
+- **Upload `js/config.js` last,** when everything else is there. Else somebody could get the new number with old files.
+- Change `VERSION` too when old and new players can not skate together any more. Every version has its own big session.
+- If you still see the old version, press Cmd + Shift + R (Ctrl + Shift + R on Windows).
 
 If you use another name for the repository, also change the two `https://` addresses near the top of `index.html`. They are only for the picture that shows up when you send someone the link.
 
@@ -148,7 +153,7 @@ The one who hosts the party can also start a game for everybody:
 Good to know:
 
 - **Whoever hosts the party runs it for everybody.** If they close the tab, the party ends, so let the person with the best computer and internet do it.
-- Everybody needs the same version of the game. If a friend can not join, both of you refresh the page.
+- Everybody needs the same version of the game. The game looks for a newer one before you join. If a friend still can not join, press Cmd + Shift + R on both computers.
 - Anyone else who drops out can join again with the same code.
 - With your own server (see above), nobody can see anybody's address. Without it, the browsers connect straight to each other, and people in a party could look up each other's network (IP) address. Then only share codes with people you know.
 - Without your own server, a free service called [PeerJS](https://peerjs.com) introduces the browsers to each other. If it is ever down, the big session and parties will not work, but skating alone still will.
@@ -199,6 +204,8 @@ How skating feels is in `js/config.js`. Change a number, refresh, and try it. Go
 | `server/`, `wrangler.jsonc` | Your own server, and its settings |
 | `js/game/shop.js` | What things cost, and what gives you coins |
 | `js/gfx/clothes.js`, `hats.js`, `hair.js`, `prints.js` | All the clothes, brands, hats, hair and prints |
+| `js/gfx/versions.js` | All colors and versions of the things in the shop. Add your own at the end of a row! |
+| `js/fresh.js` | Looks for a newer version of the game and gets it |
 | `js/names.js` | The made-up names, and the check for rude ones |
 | `js/ui/`, `css/style.css` | Everything on the screen |
 | `js/ui/falls.js` | The funny messages when you fall. Add your own! |
