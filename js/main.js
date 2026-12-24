@@ -18,22 +18,23 @@ import { Film } from './ui/film.js';
 import { mapInfo } from './world/index.js';
 import { SONGS, songOf } from './music.js';
 import { clamp } from './util.js';
+import { say as loading, upTo, done } from './load.js';
 
-const view = document.getElementById('view'), root = document.getElementById('ui'), box = document.getElementById('load'), EMOTE = { e1: 'wave', e2: 'cheer', e3: 'clap', e4: 'dance', e5: 'sit' };
-const later = (ms) => new Promise((y) => setTimeout(y, ms)), loading = (t) => { const p = box && box.querySelector('p'); if (p) p.textContent = t; };
+const view = document.getElementById('view'), root = document.getElementById('ui'), EMOTE = { e1: 'wave', e2: 'cheer', e3: 'clap', e4: 'dance', e5: 'sit' };
+const later = (ms) => new Promise((y) => setTimeout(y, ms));
 
 class App {
   constructor() {
     this.save = new Save(); this.sound = new Sound(); this.input = new Input(view); const phone = this.input.touch && Math.min(screen.width, screen.height) < 820; this.stage = new Stage(view, { phone, beat: globalThis.BEAT || 0, saved: this.save.d.gfx }); this.mode = 'title'; this.busy = true; this.quiet = true; this.shot = null; this.last = performance.now(); this.tick = (n) => this.frame(n);
-    this.game = new Game(this.stage, this.sound, this.save); this.replay = new Replay(this.game); this.hud = new Hud(this, root); this.closet = new Closet(this, root); this.menu = new Menu(this, root); this.film = new Film(this, root); this.party = new Party(this); this.crowd = new Crowd((n) => this.menu.crowd(n)); this.dark = h('div', 'fade', h('b'), h('span')); root.append(this.dark);
+    this.game = new Game(this.stage, this.sound, this.save); this.game.hoops.rumble = (a, b, ms) => this.input.rumble(a, b, ms); this.replay = new Replay(this.game); this.hud = new Hud(this, root); this.closet = new Closet(this, root); this.menu = new Menu(this, root); this.film = new Film(this, root); this.party = new Party(this); this.crowd = new Crowd((n) => this.menu.crowd(n)); this.dark = h('div', 'fade', h('b'), h('span')); root.append(this.dark);
     this.game.on = (k, o) => { this.game.coach.hear(k, o); this.hud.on(k, o); this.party.hear(k, o); this.heard(k, o); }; this.game.busy = () => !!this.party.game; this.sound.onEnd = () => this.nextSong(1, true); this.input.onTouch = () => { this.hud.touch(); }; this.input.onPad = () => { this.hud.tipKey = ''; };
     for (const k of ['pointerdown', 'keydown', 'touchend']) addEventListener(k, () => this.sound.start(), { passive: true }); addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#ui button'); if (b) { this.sound.play('click'); if (e.detail && b.blur && !b.closest('.menu, .side')) b.blur(); } }); addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest && e.target.closest('.btn, .mrow, .opt, .mapc, .pin')) this.sound.play('hover', { gap: 0.05 }); });
     document.addEventListener('visibilitychange', () => { const c = this.sound.ctx; if (document.hidden) { this.save.put(); if (c) c.suspend(); } else { this.last = performance.now(); if (c) c.resume(); this.look4new(); } }); setInterval(() => this.look4new(), 300000); addEventListener('pagehide', () => this.save.put());
   }
   async begin() {
-    loading('Building the ramps...'); await later(30); this.apply(); const id = mapInfo(this.save.d.map).id; this.game.load(id); this.fitSong(true); this.hud.setMap(this.game.map, this.game.pic); const u = new URL(location.href), code = cleanCode(u.searchParams.get('room')); if (u.searchParams.has('room')) { u.searchParams.delete('room'); history.replaceState(null, '', u); }
+    loading('Building the ramps...'); upTo(0.93, 3); await later(60); this.apply(); const id = mapInfo(this.save.d.map).id; this.game.load(id); this.fitSong(true); this.hud.setMap(this.game.map, this.game.pic); const u = new URL(location.href), code = cleanCode(u.searchParams.get('room')); if (u.searchParams.has('room')) { u.searchParams.delete('room'); history.replaceState(null, '', u); }
     const world = u.searchParams.get('go') === 'world'; if (u.searchParams.has('go')) { u.searchParams.delete('go'); history.replaceState(null, '', u); }
-    this.busy = false; this.toTitle(); if (code.length === 4) this.menu.open('friends', { code }); else if (world) this.skate('world'); requestAnimationFrame(this.tick); await later(120); if (box) { box.classList.add('gone'); setTimeout(() => box.remove(), 700); }
+    this.busy = false; this.toTitle(); if (code.length === 4) this.menu.open('friends', { code }); else if (world) this.skate('world'); requestAnimationFrame(this.tick); await later(120); done();
   }
 
   // Old and new versions of the game can not meet. Is there a newer one? Then get it, and go on from there. Says true if the page starts over
@@ -58,7 +59,7 @@ class App {
   pause() { if (this.mode === 'skate') this.menu.start('pause'); }
   openCloset(tab) { this.closet.open(tab); this.menu.aim(); }
   // Go to the basketball courts
-  goCourt(i = 0) { const g = this.game, C = g.hoops.V[i]; if (!C) return; g.endRace(); this.play(); const o = C.C.o, d = C.C.d, x = o[0] + d[0] * 8.6 + d[1] * 5.6, z = o[2] + d[1] * 8.6 - d[0] * 5.6; g.go({ x, y: o[1] + 0.1, z, yaw: Math.atan2(o[0] - x, o[2] - z) }); g.sk.stepOff(); }
+  goCourt(i = 0) { const g = this.game, C = g.hoops.V[i]; if (!C) return; g.endRace(); this.play(); const o = C.C.o, d = C.C.d, x = o[0] + d[0] * 8.6 + d[1] * 4.6, z = o[2] + d[1] * 8.6 - d[0] * 4.6; g.go({ x, y: o[1] + 0.1, z, yaw: Math.atan2(o[0] - x, o[2] - z) }); g.sk.stepOff(); }
   // Go to the shop on the map
   goShop() { const s = this.game.map.shop; this.game.endRace(); this.play(); this.game.go({ x: s.x - Math.sin(s.yaw), y: s.y + 0.1, z: s.z - Math.cos(s.yaw), yaw: s.yaw }); }
   openReplay() { if (this.replay.on || this.mode !== 'skate') return; if (this.game.race || !this.replay.open()) { this.hud.toast(this.game.race ? 'Finish the race first' : 'Skate a little first', { i: 'film', col: '#ff8fab' }); return; } this.menu.close(); this.sound.play('rewind'); this.menuChanged(); this.film.open(); this.menu.aim(); }
