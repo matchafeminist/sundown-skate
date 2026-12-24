@@ -3,7 +3,7 @@
 // Everybody moves their own skater. The host passes the movements on and runs the games.
 import { Net, cleanName, cleanCode } from '../net.js';
 import { cleanLook, cleanBoard } from '../save.js';
-import { VERSION, MAX_PLAYERS, MAX_SESSION } from '../config.js';
+import { VERSION, MAX_PLAYERS, MAX_SESSION, SERVER } from '../config.js';
 import { nick, tame } from '../names.js';
 import { MAPS } from '../world/index.js';
 import { Ghost, pack, mix } from '../skate/ghost.js';
@@ -127,6 +127,8 @@ export class Party {
       if (this.open) { if (this.due && now - (this.toldAt || 0) > 500) { this.due = false; this.toldAt = now; this.tell(); } this.spread(now); for (const peer of [...this.net.conns.keys()]) if (!this.ids.has(peer) && this.net.quiet(peer) > 9000) this.net.kick(peer); } else { if (this.out.size && this.ids.size) this.net.all({ k: 'w', L: [...this.out.values()] }); this.out.clear(); }
       if (this.ref) { this.ref.tick(dt); this.flush(); } for (const peer of [...this.ids.keys()]) if (this.net.quiet(peer) > (this.open ? 8000 : 14000)) { this.net.kick(peer); this.gone(peer); }
     } else if (this.net.quiet('host') > (this.open ? 6500 : 16000)) this.lost('Your friend\'s connection went quiet.');
+    // Alone in the big session the server has nothing to tell you, and that is not a lost connection. So ask it who is here, it always answers that
+    else if (SERVER && this.open && this.net.quiet('host') > 2500 && now - (this.asked || 0) > 2000) { this.asked = now; this.net.host_({ k: 'look', ...this.card() }); }
     this.pingT = (this.pingT || 0) + dt; if (this.pingT > 2) { this.pingT = 0; if (this.host) this.net.all({ k: 'ping' }); else this.net.host_({ k: 'ping' }); }
   }
 
