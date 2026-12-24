@@ -8,6 +8,7 @@ import { newer, known, refresh } from './fresh.js';
 import { Game } from './game/game.js';
 import { Replay } from './game/replay.js';
 import { Party } from './game/party.js';
+import { Crowd } from './game/crowd.js';
 import { VIEWS } from './game/camera.js';
 import { h, put } from './ui/dom.js';
 import { Hud } from './ui/hud.js';
@@ -24,7 +25,7 @@ const later = (ms) => new Promise((y) => setTimeout(y, ms)), loading = (t) => { 
 class App {
   constructor() {
     this.save = new Save(); this.sound = new Sound(); this.input = new Input(view); const phone = this.input.touch && Math.min(screen.width, screen.height) < 820; this.stage = new Stage(view, { phone, beat: globalThis.BEAT || 0, saved: this.save.d.gfx }); this.mode = 'title'; this.busy = true; this.quiet = true; this.shot = null; this.last = performance.now(); this.tick = (n) => this.frame(n);
-    this.game = new Game(this.stage, this.sound, this.save); this.replay = new Replay(this.game); this.hud = new Hud(this, root); this.closet = new Closet(this, root); this.menu = new Menu(this, root); this.film = new Film(this, root); this.party = new Party(this); this.dark = h('div', 'fade', h('b'), h('span')); root.append(this.dark);
+    this.game = new Game(this.stage, this.sound, this.save); this.replay = new Replay(this.game); this.hud = new Hud(this, root); this.closet = new Closet(this, root); this.menu = new Menu(this, root); this.film = new Film(this, root); this.party = new Party(this); this.crowd = new Crowd((n) => this.menu.crowd(n)); this.dark = h('div', 'fade', h('b'), h('span')); root.append(this.dark);
     this.game.on = (k, o) => { this.game.coach.hear(k, o); this.hud.on(k, o); this.party.hear(k, o); this.heard(k, o); }; this.game.busy = () => !!this.party.game; this.sound.onEnd = () => this.nextSong(1, true); this.input.onTouch = () => { this.hud.touch(); }; this.input.onPad = () => { this.hud.tipKey = ''; };
     for (const k of ['pointerdown', 'keydown', 'touchend']) addEventListener(k, () => this.sound.start(), { passive: true }); addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#ui button'); if (b) { this.sound.play('click'); if (e.detail && b.blur && !b.closest('.menu, .side')) b.blur(); } }); addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest && e.target.closest('.btn, .mrow, .opt, .mapc, .pin')) this.sound.play('hover', { gap: 0.05 }); });
     document.addEventListener('visibilitychange', () => { const c = this.sound.ctx; if (document.hidden) { this.save.put(); if (c) c.suspend(); } else { this.last = performance.now(); if (c) c.resume(); this.look4new(); } }); setInterval(() => this.look4new(), 300000); addEventListener('pagehide', () => this.save.put());
@@ -94,7 +95,7 @@ class App {
     if (this.busy) return; requestAnimationFrame(this.tick); const ms = now - this.last; this.last = now; const dt = clamp(ms / 1000, 0, 0.05), i = this.input.read(dt), g = this.game, st = this.stage, R = this.replay, solo = !this.party.on, still = solo && this.mode === 'skate' && this.menu.on && !this.closet.on;
     if (this.mode !== 'title') g.me.look = null; for (const k of i.ui) this.ui(k); if (i.nav.length) this.menu.pad(i.nav, () => (R.on ? this.closeReplay() : this.closet.on ? this.closet.close() : this.menu.back())); if (i.scroll) { const s = document.querySelector(this.closet.on ? '.closet .scroll' : '.menu .scroll'); if (s) s.scrollTop += i.scroll * dt * 1300; } if (this.padOn !== this.input.lastPad) { this.padOn = this.input.lastPad; document.body.classList.toggle('padon', this.padOn); }
     if (R.on) { g.coach.hide(); st.fx.begin(R.play ? dt * R.speed : 0); if (i.jump) { R.play = !R.play; this.film.mark(); } if (!solo) g.step(dt, i); R.update(dt, i); this.film.update(); this.party.update(dt); this.hud.update(dt); st.render(dt, R.head || g.sk.p); } else {
-      const t = still ? 0 : dt; st.fx.begin(t); if (!still) g.step(dt, i); g.draw(t, i, { keepCam: this.closet.on || this.mode === 'title', quiet: still }); if (this.closet.on) this.closet.update(dt, i); else if (this.mode === 'title') this.titleCam(dt); this.party.update(dt); this.hud.update(dt); st.render(t, this.closet.on ? this.closet.p : g.sk.p);
+      const t = still ? 0 : dt; st.fx.begin(t); if (!still) g.step(dt, i); g.draw(t, i, { keepCam: this.closet.on || this.mode === 'title', quiet: still }); if (this.closet.on) this.closet.update(dt, i); else if (this.mode === 'title') { this.titleCam(dt); if (this.menu.at === 'title' && !this.party.on) this.crowd.update(dt); } this.party.update(dt); this.hud.update(dt); st.render(t, this.closet.on ? this.closet.p : g.sk.p);
     }
     if (this.shot) { const f = this.shot; this.shot = null; st.r.domElement.toBlob(f, 'image/png'); } this.sound.music(this.save.d.set.song); if (st.tick(ms, this.quiet || g.sk.mode === 'ride')) this.save.d.gfx = { q: st.pace.q, ok: st.pace.ok }; this.save.tick(dt);
   }

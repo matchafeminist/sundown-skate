@@ -28,7 +28,7 @@ export function cleanBoard(o) {
 
 const fresh = () => ({
   name: '', look: { ...FIRST, ...LOOKS[roll(LOOKS.length)] }, board: cleanBoard({ deck: START[roll(START.length)] }), goofy: false, map: 'bay',
-  done: {}, gold: {}, race: {}, best: 0, bestAt: '', stats: { tricks: 0, bails: 0, far: 0, time: 0 }, learn: 0, seen: {}, hints: {}, fresh: {}, book: {}, coins: 100, own: {},
+  done: {}, gold: {}, race: {}, best: 0, bestAt: '', stats: { tricks: 0, bails: 0, far: 0, time: 0 }, learn: 0, seen: {}, hints: {}, fresh: {}, book: {}, coins: 100, own: {}, used: {}, // used = codes that are gone
   set: { music: 0.5, song: '', again: false, sound: 0.8, sens: 1, invert: false, quality: 'auto', help: true, tips: true, cam: 1, shake: true, hud: true },
 });
 
@@ -38,7 +38,7 @@ export class Save {
     try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && typeof o === 'object') { this.first = false; old = o; const f = this.d; this.d = { ...f, ...o, look: { ...f.look, ...o.look }, board: { ...f.board, ...o.board }, stats: { ...f.stats, ...o.stats }, set: { ...f.set, ...o.set } }; } } catch { /* private window: play without saving */ }
     // a broken or changed save can not break the game: everything has to be the right kind of thing
     const F = fresh(); this.d.name = cleanName(this.d.name); for (const k in F.set) if (typeof this.d.set[k] !== typeof F.set[k] || Number.isNaN(this.d.set[k])) this.d.set[k] = F.set[k]; for (const k in F.stats) this.d.stats[k] = num(this.d.stats[k], 0, 1e9, 0); this.d.best = num(this.d.best, 0, 1e9, 0);
-    this.d.look = cleanLook(this.d.look); this.d.board = cleanBoard(this.d.board); for (const k of ['done', 'gold', 'race', 'seen', 'hints', 'fresh', 'book', 'own']) if (!this.d[k] || typeof this.d[k] !== 'object') this.d[k] = {}; this.t = 0;
+    this.d.look = cleanLook(this.d.look); this.d.board = cleanBoard(this.d.board); for (const k of ['done', 'gold', 'race', 'seen', 'hints', 'fresh', 'book', 'own', 'used']) if (!this.d[k] || typeof this.d[k] !== 'object') this.d[k] = {}; this.t = 0;
     // learn = the lessons are on. Only for somebody who has never really played before
     if (!old || old.learn === undefined) this.d.learn = this.first || (this.d.stats.tricks < 12 && this.d.stats.time < 240) ? 1 : 0;
     // coins came with version 1.4: older saves get them for what they already did
@@ -53,5 +53,5 @@ export class Save {
   // Small changes are written once every few seconds.
   soon() { this.dirty = true; }
   tick(dt) { if (this.dirty && (this.t += dt) > 4) { this.t = 0; this.put(); } }
-  reset() { const { set, name, look, board, goofy, coins, own } = this.d; this.d = { ...fresh(), set, name, look, board, goofy, coins, own }; this.put(); }
+  reset() { const { set, name, look, board, goofy, coins, own, used } = this.d; this.d = { ...fresh(), set, name, look, board, goofy, coins, own, used }; this.put(); }
 }
