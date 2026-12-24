@@ -6,7 +6,7 @@ Two open maps. Real tricks. All your friends.
 
 A chill 3D skateboarding game. Skate alone, with friends, or with everyone who is online. It runs in your browser, so there is nothing to install.
 
-**Play it** (once it is online): https://matchafeminist.github.io/sundown-skate/
+**Play it**: https://matchafeminist.github.io/sundown-skate/
 
 ## The game
 
