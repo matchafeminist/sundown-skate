@@ -29,6 +29,7 @@ export class Stage {
   // Put a map on the stage. m = { build, look, size: [x0, z0, w, d] }
   // solid (what you can touch) tells how far down each lamp shines
   load(m, solid = null) {
+    this.solid = solid;
     if (this.world) this.world.free(); const k = m.look, C = (u, c, s = 1) => u.value.set(c).multiplyScalar(s); U.uSun.value.set(...k.sun).normalize(); C(U.uSunC, k.sunC, k.sunK); C(U.uSkyC, k.skyC, k.skyK ?? 1); C(U.uGndC, k.gndC, k.gndK ?? k.skyK ?? 1); C(U.uFog, k.fog); C(U.uFogS, k.fogS || k.fog); U.uFogD.value = k.fogD; U.uNight.value = k.night || 0; U.uLampK.value = k.lampK ?? 1; U.uMap.value.set(...m.size); this.sky.set(k, this.r, this.phone ? 2048 : 4096);
     this.dir.set(...(k.cast || k.sun)).normalize(); const p = this.post.u; p.uExp.value = k.exp ?? 1.05; p.uBloom.value = k.bloom ?? 0.7; p.uVig.value = k.vig ?? 0.3; p.uTint.value.set(k.tint || '#ffffff'); this.post.first.uniforms.lo.value = k.bloomFrom ?? 0.8;
     this.world = new WorldMesh(m.build, this.scene); this.world.bakeSun(this.r, this.phone ? 2048 : LEVELS[this.pace.q].sun); this.world.bakeHeight(this.r, 1024); if (k.floors && solid) for (const l of m.build.lamps) { const h = solid.ray(l.x, l.y - 0.15, l.z, 0, -1, 0, l.r + 6); l.low = h ? h.y : l.y - l.r; } this.world.bakeLamps(this.r, m.build.lamps, k.floors); this.signs.load(m.build.signs); this.sky.halos(m.build.lamps, k.halo ?? k.night ?? 0); this.pace.rest(3000);
@@ -41,11 +42,14 @@ export class Stage {
     for (let i = 0; i < 31744; i++) { const e = i >> 10, f = (i & 1023) / 1024, v = (e ? 2 ** (e - 15) * (1 + f) : 2 ** -14 * f) * k; L[i] = 255 * Math.pow(Math.min(1, (v * (1 + v * 0.18)) / (1 + v * 0.55)), 1 / 2.2); }
     for (let y = 0; y < H; y++) { let a = (H - 1 - y) * n * 4, b = y * n * 4; for (let x = 0; x < n; x++, a += 4, b += 4) { im.data[b] = L[px[a]]; im.data[b + 1] = L[px[a + 1]]; im.data[b + 2] = L[px[a + 2]]; im.data[b + 3] = 255; } } g.putImageData(im, 0, 0); return cv;
   }
+  // How close may the picture begin? The further away, the better it can tell two things apart that lie almost in the same place
+  // (glass on a wall, paint on a road), and they do not flicker. Only with something right in front of the camera it starts close
+  begin(p) { const c = this.cam.position, S = this.solid; if (!S || (p && Math.hypot(p[0] - c.x, p[1] + 0.7 - c.y, p[2] - c.z) < 1.5)) return 0.08; return S.push([c.x, c.y, c.z], 0.55, 1).length ? 0.08 : 0.3; }
   // p = where the action is
   render(dt, p) {
     if (dt > 0) U.uTime.value += dt; this.sky.tick(U.uTime.value); // (never a broken number, or the whole picture stays black)
     const c = this.dcam; if (p) this.focus.set(p[0], p[1], p[2]); c.left = c.bottom = -this.reach; c.right = c.top = this.reach; c.position.copy(this.focus).addScaledVector(this.dir, 30); c.up.set(0, Math.abs(this.dir.y) > 0.97 ? 0 : 1, Math.abs(this.dir.y) > 0.97 ? 1 : 0); c.lookAt(this.focus); c.updateMatrixWorld(); c.updateProjectionMatrix(); U.uDyM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
-    const r = this.r; r.setRenderTarget(this.dyn); r.clear(); r.render(this.casters, this.nocam); this.post.u.uTime.value = U.uTime.value; this.cam.updateMatrixWorld(); this.fx.end(); this.post.render(this.scene, this.cam);
+    const r = this.r; r.setRenderTarget(this.dyn); r.clear(); r.render(this.casters, this.nocam); this.post.u.uTime.value = U.uTime.value; const n = this.begin(p); if (this.cam.near !== n) { this.cam.near = n; this.cam.updateProjectionMatrix(); } this.cam.updateMatrixWorld(); this.fx.end(); this.post.render(this.scene, this.cam);
   }
   tick(ms, calm) { if (this.fixed !== null) return false; if (this.pace.tick(ms, calm)) { this.quality(); this.size(); return true; } return false; }
 }

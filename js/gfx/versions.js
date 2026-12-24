@@ -1,4 +1,4 @@
-// Every version a thing from the shop comes in. You buy a thing once and get all of its versions.
+// Every version a thing from the shop comes in. In the shop every one of them is bought on its own.
 // ['Name', color, second color, third color (only shoes), { what else is different }]. The first one is how it hangs in the shop.
 // The names and colors follow what clothes like these really come in. The order matters: saves remember the number, so add new ones at the end.
 // For shoes: spl = 1 paint drops in many colors, 2 = drops in one color (ink), 3 = painted over with a big brush (ink), 4 = scribbles, 5 = otter camo, 6 = dirty

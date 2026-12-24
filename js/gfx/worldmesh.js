@@ -49,27 +49,30 @@ void main() { vec3 p = position; float w = aA.z; if (w > 0.) { float t = uTime *
 const FRAG = `
 varying vec3 vP, vN; varying vec2 vU; varying vec4 vC, vD; flat varying ivec2 vK; varying float vS; ${LIGHT} ${LOOKS}
 void main() {
-  float nq = dot(vN, vN); vec3 n = nq > 1e-8 ? vN / sqrt(nq) : vec3(0., 1., 0.); if (!gl_FrontFacing) n = -n; vec3 g = n; float gl = vD.a, em = vC.a; vec3 c = look(vK.x, vU, vC.rgb, vD.rgb, vS, vP, n, gl, em);
-  vec3 v = normalize(cameraPosition - vP); float nl = dot(n, uSun), leaf = vK.x == 17 || vK.x == 7 ? 1. : 0., l = mix(clamp(nl, 0., 1.), clamp(nl * .6 + .4, 0., 1.), leaf), sh = l > 0. ? still(vP, g) : 0., mv = moving(vP, g), ao = sky(vP, g);
+  float nq = dot(vN, vN); vec3 n = nq > 1e-8 ? vN / sqrt(nq) : vec3(0., 1., 0.); if (!gl_FrontFacing) n = -n; vec3 g = n; float gl = vD.a, em = vC.a; int kk = vK.x; if (!gl_FrontFacing && (kk == 9 || kk == 10)) kk = 22; vec3 c = look(kk, vU, vC.rgb, vD.rgb, vS, vP, n, gl, em);
+  vec3 v = normalize(cameraPosition - vP); float nl = dot(n, uSun), leaf = vK.x == 17 ? 1. : vK.x == 7 ? smoothstep(.1, .5, g.y) : 0., l = mix(clamp(nl, 0., 1.), clamp(nl * .6 + .4, 0., 1.), leaf), sh = l > 0. ? still(vP, g) : 0., mv = moving(vP, g), ao = sky(vP, g);
   vec3 lp = lampsAt(vP, n), li = mix(uGndC, uSkyC, n.y * .5 + .5) * ao * mix(.72, 1., mv) + uSunC * l * sh * mv + lp * mix(.3, 1., mv);
   vec3 o = c * li; vec3 h = normalize(v + uSun); o += uSunC * pow(max(dot(n, h), 0.), mix(18., 190., gl)) * gl * gl * 1.8 * sh * mv * step(0., nl);
   float fr = pow(1. - clamp(dot(n, v), 0., 1.), 4.); o += (uSkyC * ao + lp * .5) * fr * (.05 + .75 * gl) * mix(.4, 1., mv); if (leaf > .5) o += c * uSunC * pow(max(dot(-v, uSun), 0.), 3.) * .35 * sh;
   o += c * em * 1.25; gl_FragColor = vec4(air(o, vP), 1.);
 }`;
 
-export const worldMat = (side = THREE.FrontSide) => new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side });
+export const worldMat = (side = THREE.FrontSide, o = {}) => new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side, ...o });
+// Every surface also has an inside: the underside of a roof, a box without a bottom, a thin wall from behind.
+// It lies a hair deeper, so it never flickers against another wall in the same place.
+const inside = () => worldMat(THREE.BackSide, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 6 });
 
 // ---- pictures of the whole map from above and from the sun, made once -----------------------
 const flatMat = (v, f, o = {}) => new THREE.ShaderMaterial({ uniforms: { uShM: U.uShM, uMap: U.uMap, ...o.uniforms }, vertexShader: v, fragmentShader: f, side: THREE.DoubleSide, ...o.set });
 
 export class WorldMesh {
   constructor(build, scene) {
-    this.group = new THREE.Group(); this.all = []; scene.add(this.group); const a = worldMat(), b = worldMat(THREE.DoubleSide); this.mats = [a, b];
+    this.group = new THREE.Group(); this.all = []; scene.add(this.group); const a = worldMat(), b = worldMat(THREE.DoubleSide), c = inside(); this.mats = [a, b, c]; this.backs = [];
     for (const q of build.parts.values()) {
       const g = new THREE.BufferGeometry(), F = (n, d, s, C) => g.setAttribute(n, new THREE.BufferAttribute(new C(d), s, C !== Float32Array));
       F('position', q.P, 3, Float32Array); F('normal', q.N, 3, Float32Array); F('uv', q.U, 2, Float32Array); F('aC', q.C, 4, Uint8Array); F('aD', q.D, 4, Uint8Array); F('aA', q.A, 4, Uint8Array);
       g.setIndex(q.n > 65535 ? new THREE.BufferAttribute(new Uint32Array(q.I), 1) : new THREE.BufferAttribute(new Uint16Array(q.I), 1)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, q.k === 's' ? b : a); m.matrixAutoUpdate = false; m.userData.k = q.k; this.group.add(m); this.all.push(m); q.P = q.N = q.C = q.D = q.A = q.U = q.I = null;
+      const m = new THREE.Mesh(g, q.k === 's' ? b : a); m.matrixAutoUpdate = false; m.userData.k = q.k; this.group.add(m); this.all.push(m); if (q.k !== 's') { const w = new THREE.Mesh(g, c); w.matrixAutoUpdate = false; w.renderOrder = 1; this.group.add(w); this.backs.push(w); } q.P = q.N = q.C = q.D = q.A = q.U = q.I = null;
     }
   }
   // Draw all shapes with a special material into a picture.
