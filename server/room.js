@@ -97,7 +97,7 @@ export class Room {
     this.ball(); this.tellAll(); this.spread();
   }
   // The two basketball courts. The referee works whenever somebody says something, and that is many times a second
-  ball(all) { if (!this.hoops) { this.hoops = new Referee(this.map, luck() % 1000000); this.hoops.look = (id) => { const s = this.skaters().find((q) => q.id === id); return s ? (s.move ? { p: s.move.p, foot: s.move.foot } : { p: [0, -99, 0], foot: false }) : null; }; } const now = this.now(); if (now - this.hoopAt >= 38) { this.hoopAt = now; this.hoops.tick(now); } for (const m of this.hoops.news(now)) { const t = JSON.stringify(m); for (const s of this.skaters()) this.out.send(s.ws, t); } if (all) for (const m of this.hoops.news(now, true)) this.send(all, m); }
+  ball(all) { if (!this.hoops) { this.hoops = new Referee(this.map, luck() % 1000000, true); this.hoops.look = (id) => { const s = this.skaters().find((q) => q.id === id); return s ? (s.move ? { p: s.move.p, foot: s.move.foot } : { p: [0, -99, 0], foot: false }) : null; }; } const now = this.now(); if (now - this.hoopAt >= 38) { this.hoopAt = now; this.hoops.tick(now); } for (const m of this.hoops.news(now)) { const t = JSON.stringify(m); for (const s of this.skaters()) this.out.send(s.ws, t); } if (all) for (const m of this.hoops.news(now, true)) this.send(all, m); }
   tell(s) { this.send(s, { k: 'room', you: s.id, r: { map: this.map, P: this.skaters().map((q) => ({ id: q.id, ...q.card })) } }); }
   // Who is here. At most twice in a second
   tellAll() { const now = this.now(); if (!this.due || now - this.toldAt < 500) return; this.due = false; this.toldAt = now; for (const s of this.skaters()) this.tell(s); }
