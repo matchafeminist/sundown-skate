@@ -4,6 +4,7 @@
 // Either way everybody talks to the server and nobody to each other, so no player can see another one's address.
 // This file knows nothing about Cloudflare, so it can be tested anywhere. worker.js connects it.
 import { cleanName, tame } from '../js/names.js';
+import { Referee } from '../js/hoops/court.js';
 
 const SESSION = /^sundown-session-[0-9]{1,3}(?:-[0-9]{1,3}){1,2}-([a-z]{2,12})-[1-9]$/, PARTY = /^sundown-v1-[B-DF-HJ-NP-TV-Z]{4}$/;
 export const kindOf = (id) => (SESSION.test(id) ? 'session' : PARTY.test(id) ? 'party' : '');
@@ -26,12 +27,12 @@ const luck = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const plain = (o) => { const r = {}; let n = 0; if (obj(o)) for (const k of Object.keys(o)) { if (n >= 40) break; const v = o[k]; if (!/^[a-zA-Z][a-zA-Z0-9]{0,11}$/.test(k)) continue; if (typeof v === 'string' ? /^#?[a-zA-Z0-9]{0,16}$/.test(v) : Number.isFinite(v) && Math.abs(v) < 1000) { r[k] = v; n++; } } return r; };
 const card = (m, top = 0) => ({ name: tame(cleanName(m.name)), look: plain(m.look), board: plain(m.board), goofy: !!m.goofy, top });
 // Is this really the movement of a skater?
-const fine = (s) => Array.isArray(s) && s.length > 52 && s.length < 61 && s.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5);
+const fine = (s) => Array.isArray(s) && s.length > 52 && s.length < 69 && s.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5);
 const events = (L) => (Array.isArray(L) ? L.slice(0, 12) : []).filter(Array.isArray).map((e) => [int(e[0]), clamp(+e[1] || 0, -100, 100), e[2] ? 1 : 0, int(e[3]), typeof e[4] === 'string' ? e[4].replace(/[^\w ]/g, '').slice(0, 12) : '']);
 
 export class Room {
   // out = { send(ws, text), close(ws), keep(ws, seat) }
-  constructor(id, out, now = Date.now) { this.id = id; this.kind = kindOf(id); this.map = (SESSION.exec(id) || [])[1]; this.out = out; this.now = now; this.S = new Map(); this.host = null; this.key = ''; this.left = 0; this.due = false; this.toldAt = 0; this.sweptAt = 0; }
+  constructor(id, out, now = Date.now) { this.id = id; this.kind = kindOf(id); this.map = (SESSION.exec(id) || [])[1]; this.out = out; this.now = now; this.S = new Map(); this.host = null; this.key = ''; this.left = 0; this.due = false; this.toldAt = 0; this.sweptAt = 0; this.hoopAt = 0; this.hoops = null; }
 
   // ---- connections
   // ip only counts how many connections come from one place. It is never sent to anybody
@@ -49,7 +50,7 @@ export class Room {
   drop(s) { this.shut(s.ws); this.out.close(s.ws); }
   shut(ws) {
     const s = this.S.get(ws); if (!s) return; this.S.delete(ws);
-    if (s.role === 'skater') { this.due = true; for (const o of this.S.values()) if (o.know) o.know.delete(s.id); this.tellAll(); }
+    if (s.role === 'skater') { if (this.hoops) this.hoops.leave(s.id, this.now()); this.due = true; for (const o of this.S.values()) if (o.know) o.know.delete(s.id); this.tellAll(); }
     // The host can come back for a moment, with the same key
     if (s === this.host) { this.host = null; this.left = this.now(); if (!this.guests().length) this.key = ''; } else if (s.role === 'guest' && this.host) this.out.send(this.host.ws, '-' + s.id);
   }
@@ -90,16 +91,18 @@ export class Room {
       const A = this.skaters(); if (A.length >= MAX.skaters) { this.send(s, { k: 'no', why: 'This session is full.', full: 1 }); return void this.drop(s); }
       // They bring their own number. Somebody has it already? Then they get a new one, unless that is their own broken connection
       let n = int(m.u); const old = A.find((q) => q.id === n); if (old && old.ip === s.ip && this.now() - old.last > 3000) this.drop(old); while (n < 1000 || n > 2147483000 || this.skaters().some((q) => q.id === n)) n = 1000 + (luck() % 2000000000);
-      s.id = n; s.role = 'skater'; s.card = card(m, clamp(int(m.top), 0, 99999)); this.fresh(s); this.keep(s); this.tell(s); this.due = true; return;
+      s.id = n; s.role = 'skater'; s.card = card(m, clamp(int(m.top), 0, 99999)); this.fresh(s); this.keep(s); this.tell(s); this.ball(s); this.due = true; return;
     }
-    if (m.k === 'w') this.move(s, m.m); else if (m.k === 'n') this.news(s, m.m); else if (m.k === 'look') { if (this.now() - (s.dressed || 0) < 250) return; s.dressed = this.now(); s.card = card(m, s.card.top); this.keep(s); this.due = true; } else if (m.k === 'bye') return void this.drop(s);
-    this.tellAll(); this.spread();
+    if (m.k === 'w') this.move(s, m.m); else if (m.k === 'h') { this.ball(); this.hoops.hear(s.id, int(m.c), m.m, this.now()); } else if (m.k === 'n') this.news(s, m.m); else if (m.k === 'look') { if (this.now() - (s.dressed || 0) < 250) return; s.dressed = this.now(); s.card = card(m, s.card.top); this.keep(s); this.due = true; } else if (m.k === 'bye') return void this.drop(s);
+    this.ball(); this.tellAll(); this.spread();
   }
+  // The two basketball courts. The referee works whenever somebody says something, and that is many times a second
+  ball(all) { if (!this.hoops) { this.hoops = new Referee(this.map, luck() % 1000000); this.hoops.look = (id) => { const s = this.skaters().find((q) => q.id === id); return s ? (s.move ? { p: s.move.p, foot: s.move.foot } : { p: [0, -99, 0], foot: false }) : null; }; } const now = this.now(); if (now - this.hoopAt >= 38) { this.hoopAt = now; this.hoops.tick(now); } for (const m of this.hoops.news(now)) { const t = JSON.stringify(m); for (const s of this.skaters()) this.out.send(s.ws, t); } if (all) for (const m of this.hoops.news(now, true)) this.send(all, m); }
   tell(s) { this.send(s, { k: 'room', you: s.id, r: { map: this.map, P: this.skaters().map((q) => ({ id: q.id, ...q.card })) } }); }
   // Who is here. At most twice in a second
   tellAll() { const now = this.now(); if (!this.due || now - this.toldAt < 500) return; this.due = false; this.toldAt = now; for (const s of this.skaters()) this.tell(s); }
   move(s, m) {
-    if (!Array.isArray(m) || !fine(m[2])) return; const o = s.move || (s.move = { n: 0 }); o.n++; o.t = Number.isFinite(m[1]) ? m[1] : 0; o.p = [m[2][2], m[2][3], m[2][4]]; o.text = JSON.stringify(m[2]); o.m = clamp(int(m[4]), 0, 99);
+    if (!Array.isArray(m) || !fine(m[2])) return; const o = s.move || (s.move = { n: 0 }); o.n++; o.t = Number.isFinite(m[1]) ? m[1] : 0; o.p = [m[2][2], m[2][3], m[2][4]]; o.foot = m[2][0] === 6; o.text = JSON.stringify(m[2]); o.m = clamp(int(m[4]), 0, 99);
     const ev = events(m[3]); if (ev.length) for (const q of this.skaters()) if (q !== s) { const k = this.post(q, s.id); k.ev = k.ev.concat(ev).slice(-12); }
   }
   post(s, id) { let q = s.know.get(id); if (!q) s.know.set(id, q = { n: 0, at: 0, ev: [] }); return q; }
