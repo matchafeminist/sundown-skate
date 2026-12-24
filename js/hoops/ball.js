@@ -1,32 +1,40 @@
 // The basketball: how it flies, bounces, spins and drops through the hoop. No drawing in here, and the server uses it too.
 // Every computer works out the same flight from the same throw, so nobody has to send where the ball is.
-// Places are measured on the court itself: [sideways, up, away from the line under the hoop], in meters.
+// Places are measured on the court itself: [sideways, up, away from the line under the first hoop], in meters.
+// The court is LEN long and has a hoop at both ends. flip() looks at a place from the other end, where everything is the same again.
 // Only + - * / and square roots in the flight itself: those give exactly the same numbers in every browser.
 
 export const BALL = 0.105, RIM = 2.05, RING = 0.2, HOOP = [0, RIM, 1.2]; // sizes fit the small people here: a real hoop next to a real player looks the same
 export const G = 9.8, H = 1 / 240;                 // the flight goes in steps of 1/240 of a second
+export const LEN = 22, WIDE = 6.5;                 // how long the whole court is, and half of how wide
+export const flip = (q) => [-q[0], q[1], LEN - q[2]], turn = (v) => [-v[0], v[1], -v[2]];
+export const CAGE = { u: WIDE + 1.75, w: 1.75, y: 4.4, door: 1.2 }; // a fence around the court: this far outside the lines, this high, and half of how wide the doors in the middle are
 const TUBE = 0.011, BOARD = { u: 0.62, y0: RIM - 0.08, y1: RIM + 0.6, w0: 0.86, w1: 0.9 }, POST = -0.6;
 export const SHAPE = { board: BOARD, post: POST, net: 0.3 };
 const E = { floor: 0.77, rim: 0.56, board: 0.62, post: 0.5 }; // how much of its speed a bounce gives back
 const INERTIA = 1.5;                               // 1 / (2/3): a ball is hollow, so spin and bounce trade a lot
 
 export class Flight {
-  // L = { p, v, w }: place, speed and spin at the moment of the throw
-  constructor(L) { this.p = L.p.slice(); this.v = L.v.slice(); this.w = (L.w || [0, 0, 0]).slice(); this.n = 0; this.made = 0; this.rim = 0; this.board = 0; this.floor = 0; this.ev = []; this.rest = false; }
+  // L = { p, v, w }: place, speed and spin at the moment of the throw. c = 1: there is a fence with doors, 2: one that is closed. end = the hoop it went through (0 or 1)
+  constructor(L) { this.p = L.p.slice(); this.v = L.v.slice(); this.w = (L.w || [0, 0, 0]).slice(); this.n = 0; this.made = 0; this.rim = 0; this.board = 0; this.floor = 0; this.ev = []; this.rest = false; this.c = L.c | 0; this.end = 0; this.far = false; }
   get t() { return this.n * H; }
   // Go on until this many seconds after the throw
   to(sec) { const n = Math.min(this.n + 240 * 20, Math.floor(sec / H)); while (this.n < n) this.step(); return this; }
   say(k, v) { const e = this.ev, z = e[e.length - 1]; if (z && z.k === k && this.n - z.n < 14) return; e.push({ k, v, n: this.n }); if (e.length > 60) e.shift(); }
 
-  step() {
-    this.n++; const { p, v, w } = this; if (this.rest) return; const y0 = p[1];
+  step() { this.n++; if (this.rest) return; const far = this.far = this.p[2] > LEN / 2; if (far) this.swap(); this.move(); if (far) this.swap(); }
+  swap() { this.p = flip(this.p); this.v = turn(this.v); this.w = turn(this.w); }
+  // One step, seen from the closer hoop
+  move() {
+    const { p, v, w } = this, y0 = p[1];
     v[1] -= G * H; p[0] += v[0] * H; p[1] += v[1] * H; p[2] += v[2] * H;
     const du = p[0], dw = p[2] - HOOP[2], r = Math.sqrt(du * du + dw * dw);
     // through the hoop: from above, and inside the ring
-    if (y0 >= RIM && p[1] < RIM && r < RING - 0.02) { if (!this.made) { this.made = this.n; this.say(this.rim || this.board ? 'net' : 'swish', -v[1]); } } else if (y0 <= RIM - SHAPE.net && p[1] > RIM - SHAPE.net && r < RING * 0.8 && v[1] > 0) v[1] *= -0.3; /* from below the net stops it */
+    if (y0 >= RIM && p[1] < RIM && r < RING - 0.02) { if (!this.made) { this.made = this.n; this.end = this.far ? 1 : 0; this.say(this.rim || this.board ? 'net' : 'swish', -v[1]); } } else if (y0 <= RIM - SHAPE.net && p[1] > RIM - SHAPE.net && r < RING * 0.8 && v[1] > 0) v[1] *= -0.3; /* from below the net stops it */
     // the net slows it down and lets it fall straight
     if (this.made && this.n - this.made < 90 && p[1] > RIM - SHAPE.net && p[1] < RIM) { v[0] *= 0.955; v[2] *= 0.955; if (v[1] < -2.2) v[1] *= 0.985; if (r > RING - BALL) { const k = (RING - BALL) / r; p[0] = du * k; p[2] = HOOP[2] + dw * k; } }
     if (p[1] < 3.2 && p[2] < 2.2 && du < 1 && du > -1) this.metal(r, du, dw);
+    if (this.c && p[1] < CAGE.y) { const a = CAGE.u - BALL, e = BALL - CAGE.w; if (Math.abs(p[0]) > a && Math.abs(p[0]) < a + 0.3 && p[0] * v[0] > 0 && !(this.c === 1 && p[1] < 2.2 && p[2] > LEN / 2 - CAGE.door)) { this.say('fence', Math.abs(v[0])); p[0] = p[0] > 0 ? a : -a; v[0] *= -0.42; v[2] *= 0.8; } if (p[2] < e && p[2] > e - 0.3 && v[2] < 0) { this.say('fence', -v[2]); p[2] = e; v[2] *= -0.42; v[0] *= 0.8; } }
     if (p[1] < BALL) { const hit = -v[1]; p[1] = BALL; if (hit > 0.35) { this.bounce([0, 1, 0], E.floor, 0.6); this.floor++; this.say('floor', hit); } else { v[1] = 0; const k = 1 - 0.45 * H; v[0] *= k; v[2] *= k; w[0] = v[2] / BALL; w[2] = -v[0] / BALL; w[1] *= k; if (v[0] * v[0] + v[2] * v[2] < 0.0009) { v[0] = v[2] = 0; this.rest = true; } } }
   }
   // ring, board and post
@@ -50,6 +58,12 @@ export class Flight {
   }
 }
 
+// ---- dunking -------------------------------------------------------------------------------------------------
+// up, a moment of hang time with the ball far back, and then down as hard as you can. Seconds
+export const DUNK = { rise: 0.5, float: 0.7, slam: 0.79, hang: 0.5, high: RIM + BALL + 0.03 - 1.4 };
+// Hanging on the ring: it gives way and springs back. How much lower your body is
+export const sag = (t) => 0.075 * (1 - Math.exp(-7 * t) * Math.cos(t * 21));
+
 // ---- throwing ------------------------------------------------------------------------------------------------
 // The throw that goes from p through q, leaving at this angle (degrees). null = not possible
 export function toss(p, q, deg) { const u = q[0] - p[0], w = q[2] - p[2], d = Math.hypot(u, w), h = q[1] - p[1], t = Math.tan((deg * Math.PI) / 180); if (d < 0.02) return null; const k = d * t - h; if (k <= 0.01) return null; const c = Math.sqrt((G * d * d) / (2 * k)); return [(u / d) * c, c * t, (w / d) * c]; }
@@ -65,7 +79,7 @@ export const lobTime = (p, v) => { const k = v[1] * v[1] - 2 * G * (LOB - p[1]);
 export const SHOT = { ideal: 0.49, bar: 0.75, late: 0.66, window: 0.055 }; // seconds. The bar is three quarters full at the perfect moment. window: how much too early or too late is still green
 const mix = (x, L) => { for (let i = 1; i < L.length; i++) if (x < L[i][0]) { const [a, b] = L[i - 1], [c, d] = L[i], k = Math.max(0, (x - a) / (c - a)); return b + (d - b) * k; } return L[L.length - 1][1]; };
 // How wide the green part is. d = meters to the hoop, cover = 0 (nobody near) to 1 (a hand in your face), move = your speed, easy = a layup
-export const green = (d, cover = 0, move = 0, easy = false) => SHOT.window * (easy ? 1.7 : mix(d, [[0, 1.3], [1.5, 1.25], [3.2, 1], [5.4, 0.78], [7, 0.55], [9, 0.3]])) * (1 - 0.62 * cover) * (1 - 0.3 * Math.min(1, move / 4));
+export const green = (d, cover = 0, move = 0, easy = false) => SHOT.window * (easy ? 1.7 : mix(d, [[0, 1.3], [1.5, 1.25], [3.2, 1], [5.4, 0.78], [7, 0.55], [9, 0.3], [12, 0.12], [16, 0.03]])) * (1 - 0.62 * cover) * (1 - 0.3 * Math.min(1, move / 4));
 const bell = (R) => (R() + R() + R() + R() - 2) * 1.2;
 // The throw for a shot. o = { off: seconds too early (-) or too late (+), cover, move, easy }. Gives back { p, v, w, green }
 export function shoot(p, o, R = Math.random) {
