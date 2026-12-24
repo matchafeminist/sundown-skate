@@ -25,11 +25,12 @@ const TIPS = [
   { id: 'song', n: 'Music', t: '{song} plays the next song', only: 0 },
   { id: 'cam', n: 'Camera', t: '{cam} changes how you look at it', only: 0 },
   { id: 'closet', n: 'Closet', t: 'New clothes and boards are waiting in the menu' },
+  { id: 'ball', n: 'Basketball', t: 'This map has two courts. The orange dots on the map show where' },
   { id: 'race', n: 'Races', t: 'The pink flags on the map start a downhill race' },
 ];
 // Tricks where the keys alone do not explain it. null = no tip for this one
 const SAY = {
-  boardslide: 'Jump at a rail and hold {left} + {grind}', lipslide: null, ollie: null, nollie: 'Hold {turnb} while you let go of {ollie}', manual: 'Hold {grind} on flat ground and keep the dot in the middle', nosemanual: 'Hold {up} + {grind} on flat ground', revert: 'Tap {turnb} while you roll', wallride: 'Jump at a wall from the side and hold {grind}', wallie: 'Press {ollie} during a wallride', boneless: 'Tap {grab} while you roll',
+  boardslide: 'Jump at a rail and hold {left} + {grind}', lipslide: null, ollie: null, nollie: 'Hold {turnb} while you let go of {ollie}', manual: 'Hold {grind} on flat ground and keep the dot in the middle', nosemanual: 'Hold {up} + {grind} on flat ground', revert: 'Tap {turnb} while you roll', dropin: 'Stand at the edge of a ramp or ledge, hold {grind} and let go', wallride: 'Jump at a wall from the side and hold {grind}', wallie: 'Press {ollie} during a wallride', boneless: 'Tap {grab} while you roll',
   nocomply: 'Tap {down} + {grab} while you roll', hippy: 'Tap {up} + {grab} while you roll', fastplant: 'Tap {ul} + {grab} while you roll',
   s180: 'Turn just before you jump and keep turning: half a turn', s360: 'Turn just before you jump and keep turning: a full turn', s540: 'One and a half turns in the air. A ramp helps', s720: 'Two full turns in one jump, out of a big ramp', s900: 'Two and a half turns, out of the biggest ramp you can find', halfcab: 'Half a turn in the air while you roll backwards', caballerial: 'A full turn in the air while you roll backwards', mctwist: 'Fly out of a ramp, turn one and a half times and hold a Mute grab',
   bigspin: 'Half a turn and {down} + {flip} in the same jump', biggerspin: 'Half a turn and {down} + {flip} twice in the same jump', bigflip: 'Half a turn and {dl} + {flip} in the same jump', bigheel: 'Half a turn and {dr} + {flip} in the same jump', biggerflip: 'Half a turn and {dl} + {flip} twice in the same jump', gazellespin: 'A full turn and {down} + {flip} in the same jump', gazelleflip: 'A full turn and {dl} + {flip} in the same jump',
