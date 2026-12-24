@@ -28,11 +28,12 @@ Things to do:
 - **6 downhill races** with bronze, silver and gold.
 - **28 golden wheels** hidden in odd places. Get off your board and climb if you can not reach one.
 - **A closet** with clothes, hair, hats and 26 board designs. A lot of it is free from the start.
-- **Sundown Supply, the shop:** 101 designer and streetwear things from 10 made-up brands, in 557 versions, and 10 finished looks you can try on with one tap. You pay with coins, and you get coins for good lines, challenges, races, golden wheels and new tricks. Six things are cheaper every day. The shop is in the main menu, in the closet, and on both maps (press G at the counter).
+- **Sundown Supply, the shop:** 101 designer and streetwear things from 10 made-up brands, in 557 colorways, and 10 finished looks you can try on with one tap. Designer brands cost more than streetwear, and every colorway is sold on its own. You pay with coins, and you get coins for good lines, challenges, races, golden wheels and new tricks. Six things are cheaper every day. The shop is in the main menu, in the closet, and on both maps (press G at the counter).
+- **Basketball:** two courts on each map, A and B. Shoot around on your own, or play 1v1 and 2v2.
 - **Replays:** slow down your last trick, move the camera, save a picture or a clip.
 - **8 calm songs.** Skip to the next one, or stay on the one you like.
 
-**New here?** Just start. The game notices that it is your first time, and a see-through skater shows you each trick right in front of you. The keys you need float next to it. There are 11 short lessons. Skip one, or all of them, with the buttons at the bottom of the screen. You can do them again any time: Settings, then **Lessons**.
+**New here?** Just start. The game notices that it is your first time, and a see-through skater shows you each trick right in front of you. The keys you need float next to it. There are 13 short lessons. Skip one, or all of them, with the buttons at the bottom of the screen. You can do them again any time: Settings, then **Lessons**.
 
 After that, a small tip shows up in the corner every minute or so, with a trick you have not landed yet. Settings can switch the tips off.
 
@@ -48,6 +49,8 @@ The feel is realistic. Jumps are small, and one clean Kickflip is something to b
 | Flip | J | Flip | X |
 | Grab | K | Grab | B |
 | Grind, stall, manual | L | Grind | Y |
+| Slide to a stop | S + Shift | Stick down + Turn | Left stick down + LB |
+| Drop in | At an edge: hold L, let go | Grind | Y |
 | Nollie, turn around | Shift | Turn | LB |
 | Boost (two, they refill) | E | Boost | RB |
 | Get off or on the board | F | Walk | Click the left stick |
@@ -70,17 +73,42 @@ The arrow keys work like W A S D, and Z X C work like J K L. B plays the next so
 - **Manual:** roll and hold L. An arc shows your balance, with a key at each end. Press the one that lights up. Grinds work the same way.
 - Press the same button again in the air for the harder version.
 
-Three things that help:
+Four things that help:
 
 1. **Turning before you jump spins your body. A direction after you jump picks the trick.**
 2. You can keep holding W to push. It only counts for a trick if you press it just for that.
-3. On a ramp, tap W near the top to ride up onto the deck. If you don't, you fly up and come back down by yourself.
+3. **Dropping in:** stand at the top of a ramp or at the edge of any ledge, hold L, and let go. Your tail waits on the edge until you do. Press S while you let go to step back.
+4. On a ramp, tap W near the top to ride up onto the deck. If you don't, you fly up and come back down by yourself.
 
 Tricks close together make a line. More different tricks make it worth more, and the same trick over and over is worth less. Fall, and you lose the points you had not finished yet.
 
 A good line gets a name: Nice (300 points), Sick (900), Wild (2,000), Insane (4,000), Unreal (8,000) and Legendary (15,000).
 
 **Boosts:** you have two, shown by the two rings at the bottom left. A used one fills up again by itself in 14 seconds, and tricks fill it faster. There is a short rest between two boosts. A line that gets Insane or better (4,000 points) gives you one back right away.
+
+## Basketball
+
+The courts are in the Schoolyard (Sundown Bay) and by the river (Midnight City). The menu has a button that takes you there. Walk to the ball and you pick it up.
+
+| | Keyboard | Phone | Controller |
+| --- | --- | --- | --- |
+| Shoot, or lay it up when you run at the hoop | Hold Space, let go in the green | Shoot | A |
+| Dunk | Run at the hoop with Shift, then Space | Stick far out, then Shoot | LB, then A |
+| Cross over (stand still or go sideways) | J | Cross | X |
+| Spin move | W + J | Stick up, then Cross | Stick up + X |
+| Behind the back | S + J | Stick down, then Cross | Stick down + X |
+| Alley-oop (2v2): ask for the ball near the hoop, let go in the green | Hold Space | Call | A |
+| Step back | L | Back | Y |
+| Fake a shot | K | Fake | B |
+| Pass | E | Pass | RB |
+| Defend: jump and block, steal, guard | Space, J, hold K | Jump, Steal, Guard | A, X, B |
+| Put the ball down and skate on | F | Drop | Click the left stick |
+
+**What makes a shot go in:** let go in the green part of the bar. The green gets smaller when you are far away, when you are moving, and when somebody has a hand in your face. An open green shot always goes in. A green shot with somebody right in front of you can still miss. After that the ball really flies: it can bounce off the ring, the board and the floor, and anybody can get the rebound.
+
+**1v1 and 2v2:** stand on a court and press G to get in line (1v1, 2v2, out). It works in a party and in the big session. Each court has its own line, and the winner stays on.
+
+**The rules:** first to 11. A basket counts 1, from outside the line 2. After a steal or a rebound, take the ball behind the line first. You have 20 seconds to shoot.
 
 ## Put it online for free (GitHub Pages)
 
@@ -206,12 +234,13 @@ How skating feels is in `js/config.js`. Change a number, refresh, and try it. Go
 | `js/game/party.js`, `js/game/refs.js`, `js/net.js` | Friends, and the rules of the games with friends |
 | `js/game/session.js` | The big session: finds a room, and lets somebody else take over |
 | `js/game/crowd.js` | Counts the people in the big session for the main menu |
+| `js/hoops/` | Basketball: how the ball flies (`ball.js`), the rules and the lines (`court.js`), the moves (`play.js`) |
 | `js/game/codes.js` | Codes that give coins |
 | `js/wire.js` | Talks to your own server |
 | `server/`, `wrangler.jsonc` | Your own server, and its settings |
 | `js/game/shop.js` | What things cost, and what gives you coins |
 | `js/gfx/clothes.js`, `hats.js`, `hair.js`, `prints.js` | All the clothes, brands, hats, hair and prints |
-| `js/gfx/versions.js` | All colors and versions of the things in the shop. Add your own at the end of a row! |
+| `js/gfx/versions.js` | All colorways of the things in the shop. Add your own at the end of a row! |
 | `js/fresh.js` | Looks for a newer version of the game and gets it |
 | `js/names.js` | The made-up names, and the check for rude ones |
 | `js/ui/`, `css/style.css` | Everything on the screen |
