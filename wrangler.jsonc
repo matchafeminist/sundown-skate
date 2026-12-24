@@ -1,0 +1,15 @@
+// Settings for the server (see README.md). Cloudflare reads this file. Never put passwords or keys in here.
+{
+  "name": "sundown-skate",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-04-07",
+  // The web pages that may use the server. If your game has another address, change it here. Separate two with a comma
+  "vars": { "PAGES": "https://matchafeminist.github.io" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "RoomObject" },
+      { "name": "GUARD", "class_name": "Guard" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomObject", "Guard"] }]
+}
