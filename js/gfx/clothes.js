@@ -8,7 +8,7 @@ const FRONT = -PI / 2, BACK = PI / 2, bump = (x) => Math.exp(-x * x);
 // What cloth is made of, as a number for the drawing code
 const MAT = { cotton: 0, knit: 1, cord: 2, fuzz: 3, satin: 4, nylon: 5, denim: 6, leather: 7, argyle: 8 };
 // The invented brands
-export const BRANDS = { moln: 'Moln Studios', val: 'Valdoriga', deal: 'Big Deal', otter: 'Soggy Otter', nie: 'Atelier Niemand', curbrat: 'Curb Rat', nitebus: 'Nitebus', costa: 'Costa Lenta', nana: 'Nana Knit Club', sundown: 'Sundown Club' };
+export const BRANDS = { moln: 'Moln Studios', val: 'Valendiaga', deal: 'Superme', otter: 'GATOR', nie: 'Maison Niemand', curbrat: 'Curb Rat', nitebus: 'Nitebus', costa: 'Costa Lenta', nana: 'Nana Knit Club', sundown: 'Sundown Club' };
 // One line about each, for the shop
 export const ABOUT = { moln: 'Washed, faded and very quiet', val: 'Huge, black and far too serious', deal: 'A price sticker on everything', otter: 'Camo that looks back at you', nie: 'Nobody knows who made it', curbrat: 'Made for falling down', nitebus: 'For the way home at 3 a.m.', costa: 'Always on holiday', nana: 'Knitted by Nana herself', sundown: 'The home team' };
 
@@ -47,20 +47,20 @@ export const TOPS = {
   valhood: { n: 'Oversized logo hoodie', mono: 1, b: 'val', p: 680, sl: 1, w: 1.27, hood: 1, rib: 1, pouch: 1, art: ['val', 'valback'], as: [0.105, 0.125], at: [0, -0.022, -0.01] },
   valup: { n: 'Washed hood-up hoodie', mono: 1, b: 'val', p: 720, sl: 1, w: 1.25, hood: 2, rib: 1, pouch: 1, wash: 2, art: ['', 'valback'], as: [0.05, 0.115], at: [0, 0, -0.01] },
   valpuff: { n: 'Off-shoulder puffer', b: 'val', p: 880, sl: 0.97, w: 1.4, puff: 1, neck: 'puff', zip: 1, shine: 0.35 },
-  valfc: { n: 'Valdoriga FC jersey', b: 'val', p: 440, sl: 0.6, w: 1.2, neck: 'v', trim: 1, mat: 'satin', pat: 14, art: ['crest', 'valten'], as: [0.036, 0.11], at: [0.06, 0.05, 0.01] },
+  valfc: { n: 'Valendiaga FC jersey', b: 'val', p: 440, sl: 0.6, w: 1.2, neck: 'v', trim: 1, mat: 'satin', pat: 14, art: ['crest', 'valten'], as: [0.036, 0.11], at: [0.06, 0.05, 0.01] },
   dealtee: { n: 'Box logo tee', mono: 1, b: 'deal', p: 260, sl: 0.48, w: 1.08, art: ['deal', ''], as: [0.104, 0.05], at: [0, 0.045] },
   dealhood: { n: 'Box logo hoodie', mono: 1, b: 'deal', p: 560, sl: 0.96, w: 1.15, hood: 1, rib: 1, pouch: 1, art: ['deal', ''], as: [0.1, 0.05], at: [0, -0.022] },
   dealnana: { n: 'Photo tee', mono: 1, b: 'deal', p: 300, sl: 0.48, w: 1.08, art: ['nanaphoto', ''], as: [0.112, 0.05], at: [0, 0.0] },
   dealgame: { n: 'Football jersey', b: 'deal', p: 420, sl: 0.62, w: 1.2, neck: 'v', trim: 1, mat: 'nylon', arms: 1, art: ['dealten', 'dealten'], as: [0.088, 0.105], at: [0, 0.018] },
   dealshell: { n: 'Mountain shell jacket', b: 'deal', p: 640, sl: 0.95, w: 1.2, neck: 'stand', mat: 'nylon', zip: 1, block: 1, chest: 2, art: ['', 'deal'], as: [0.05, 0.075], at: [0, 0, -0.02] },
   deallong: { n: 'Box logo long sleeve', mono: 1, b: 'deal', p: 320, sl: 0.96, w: 1.09, arms: 1, art: ['deal', 'dealback'], as: [0.045, 0.108], at: [0.05, 0.05] },
-  otterhood: { n: 'Full zip otter hoodie', b: 'otter', p: 850, sl: 0.96, w: 1.16, hood: 2, face: 'otter', rib: 1, zip: 1, pat: 13, art: ['', ''], as: [0.05, 0.1] },
+  otterhood: { n: 'Full zip gator hoodie', b: 'otter', p: 850, sl: 0.96, w: 1.16, hood: 2, face: 'otter', rib: 1, zip: 1, pat: 13, art: ['', ''], as: [0.05, 0.1] },
   ottercol: { n: 'College tee', mono: 1, b: 'otter', p: 260, sl: 0.48, w: 1.1, art: ['ottercol', ''], as: [0.1, 0.05], at: [0, 0.028] },
   niepaint: { n: 'Painted denim jacket', b: 'nie', p: 780, sl: 0.95, w: 1.14, neck: 'shirt', mat: 'denim', wash: 3, buttons: 5, chest: 2, hem: 0.03, band: 1, art: ['', 'blank'], as: [0.05, 0.042], at: [0, 0, 0.13] },
   nieknit: { n: 'Knit crewneck', b: 'nie', p: 460, sl: 0.99, w: 1.12, rib: 1, mat: 'knit', art: ['', 'blank'], as: [0.05, 0.042], at: [0, 0, 0.13] },
   nietee: { n: 'Inside out tee', b: 'nie', p: 240, sl: 0.5, w: 1.08, trim: 1, art: ['', 'blank'], as: [0.05, 0.045], at: [0, 0, 0.12] },
   nieduvet: { n: 'Duvet coat', b: 'nie', p: 900, sl: 0.97, w: 1.36, puff: 1, neck: 'puff', snaps: 1, art: ['', ''], as: [0.05, 0.05] },
-  ottertee: { n: 'Otter head tee', mono: 1, b: 'otter', p: 280, sl: 0.48, w: 1.1, art: ['otterword', ''], as: [0.095, 0.05], at: [0, 0.02] },
+  ottertee: { n: 'Gator head tee', mono: 1, b: 'otter', p: 280, sl: 0.48, w: 1.1, art: ['otterword', ''], as: [0.095, 0.05], at: [0, 0.02] },
   ringer: { n: 'Route 9 ringer', b: 'nitebus', p: 180, sl: 0.44, w: 1.04, trim: 1, art: ['nine', ''], as: [0.05, 0.05], at: [0, 0.03] },
   nitelong: { n: 'Timetable long sleeve', b: 'nitebus', p: 260, sl: 0.96, w: 1.08, art: ['nine', 'route'], as: [0.03, 0.108], at: [0.055, 0.045], arms: 1 },
   niteshell: { n: 'Rain shell', b: 'nitebus', p: 540, sl: 0.95, w: 1.16, neck: 'stand', mat: 'nylon', zip: 1, block: 1, art: ['', 'bus'], as: [0.05, 0.08] },
@@ -113,11 +113,19 @@ const hoodUp = (b) => {
   b.grid(CHEST, 30, 5, (u, v) => { const a = u * TAU, r = 0.066 + 0.036 * v; return [Math.sin(a) * r * 1.08, 0.048 - 0.066 * v, Math.cos(a) * r - 0.002]; }, { wrap: true, pal: C.top, flag: F.cloth, out: [0, 0, 0] });
 };
 
-// An otter on top of the hood: ears, eyes, nose and whiskers
+// A gator on top of the hood. Your face looks out of its mouth: the snout is a small roof over it, with teeth
 const hoodFace = (b) => {
-  const at = (a, e, up = 0) => { const r = 0.243 + up, s = Math.sin(e) * r; return [Math.sin(a) * s, Math.cos(e) * r + 0.012, Math.cos(a) * s]; }, put = (p, s, pal, x = {}) => b.put(ball(1, 14, 10), HEAD, pal, { at: p, s, ...x });
-  for (const q of [-1, 1]) { put(at(q * 1.35, 0.72, 0.012), [0.045, 0.045, 0.024], C.top, { flag: F.cloth }); put([at(q * 1.35, 0.72, 0.012)[0], at(q * 1.35, 0.72, 0.012)[1] + 0.002, at(q * 1.35, 0.72, 0.012)[2] + 0.02], [0.026, 0.026, 0.01], C.top2); const e = at(q * 0.5, 0.63); put(e, [0.024, 0.024, 0.014], C.white, { r: [-0.6, 0, 0] }); put([e[0] * 0.98, e[1] + 0.006, e[2] + 0.012], [0.014, 0.014, 0.008], C.eye, { r: [-0.6, 0, 0], shine: 0.8 }); for (const k of [-1, 0, 1]) { const p = at(q * 0.28, 0.79, 0.004); b.rope(HEAD, [p, [p[0] + q * 0.045, p[1] + 0.012 + k * 0.01, p[2] + 0.006], [p[0] + q * 0.085, p[1] + 0.006 + k * 0.022, p[2] - 0.012]], 0.0032, C.white, { n: 6, seg: 5 }); } }
-  const m = at(0, 0.78); put(m, [0.056, 0.03, 0.022], C.white, { r: [-0.7, 0, 0] }); put([m[0], m[1] + 0.012, m[2] + 0.014], [0.022, 0.014, 0.013], C.eye, { shine: 0.7 });
+  const at = (a, e, up = 0) => { const r = 0.243 + up, s = Math.sin(e) * r; return [Math.sin(a) * s, Math.cos(e) * r + 0.012, Math.cos(a) * s]; }, put = (p, s, pal, x = {}) => b.put(ball(1, 18, 12), HEAD, pal, { at: p, s, ...x }), H = { flag: F.cloth };
+  // the snout: wide at the back, round in front, a little up at the tip
+  b.grid(HEAD, 28, 14, (u, v) => { const a = u * TAU, k = Math.sin(v * PI) ** 0.6, z = 0.135 + 0.158 * (0.5 - 0.5 * Math.cos(v * PI)), w = (0.112 - 0.03 * v) * k, h = (0.026 + 0.006 * Math.sin(v * PI * 2)) * k; return [Math.cos(a) * w, 0.2 - (z - 0.135) * 0.34 + 0.02 * v * v + Math.sin(a) * h * (Math.sin(a) < 0 ? 0.7 : 1), z]; }, { wrap: true, pal: C.top, ...H, out: [0, 0.18, 0.2] });
+  for (const q of [-1, 1]) {
+    // eyes that stand up, like a gator that is looking out of the water
+    const e = [q * 0.088, 0.232, 0.092]; put(e, [0.047, 0.05, 0.05], C.top, H); put([e[0] + q * 0.004, e[1] + 0.006, e[2] + 0.018], [0.036, 0.036, 0.036], C.white, { shine: 0.5 }); put([e[0] + q * 0.006, e[1] + 0.008, e[2] + 0.047], [0.0075, 0.026, 0.011], C.eye, { shine: 0.8 });
+    put([q * 0.03, 0.176, 0.268], [0.018, 0.014, 0.018], C.top, H); put([q * 0.032, 0.184, 0.28], [0.0065, 0.0055, 0.006], C.eye);
+    for (const [x, y, z, s] of [[0.024, 0.142, 0.276, 0.8], [0.058, 0.15, 0.255, 1.1], [0.086, 0.155, 0.222, 0.9], [0.104, 0.16, 0.188, 0.75]]) b.put(cyl(0.0105 * s, 0.0008, 0.03 * s, 8), HEAD, C.white, { at: [q * x, y, z], r: [0.1, 0, q * 0.08], shine: 0.3 });
+  }
+  // the ridge down its back
+  for (let i = 0; i < 6; i++) { const e = 0.12 + i * 0.3, p = at(PI, e, 0.004 + 0.024 * Math.min(1, e)), k = 1 - Math.abs(i - 2) * 0.11; put(p, [0.013 * k, 0.034 * k, 0.03 * k], C.top2, { r: [-e, 0, 0] }); }
 };
 
 export function sewTop(b, T, o) {
@@ -160,7 +168,7 @@ export const PANTS = {
   ripped: { n: 'Ripped jeans', b: 'moln', p: 380, w: 0.98, l: 1, stack: 1, mat: 'denim', wash: 0.6, rip: 1 },
   mud: { n: 'Super baggy jeans', b: 'moln', p: 520, w: 1.2, l: 1, stack: 1, mat: 'denim', wash: 1, hem: 1.16 },
   valsweat: { n: 'Baggy sweatpants', b: 'val', p: 420, w: 1.2, l: 1, stack: 1, wash: 0.4, hem: 1.12 },
-  otterpant: { n: 'Otter camo shorts', b: 'otter', p: 340, w: 1.14, l: 0.64, mat: 'otter' },
+  otterpant: { n: 'Gator camo shorts', b: 'otter', p: 340, w: 1.14, l: 0.64, mat: 'otter' },
   splat: { n: 'Paint splatter jeans', b: 'nie', p: 560, w: 1.02, l: 1, stack: 1, mat: 'paint' },
   knees: { n: 'Double knee pants', b: 'curbrat', p: 300, w: 1.05, l: 1, knee: 1, loop: 1 },
   cords: { n: 'Wide cords', b: 'curbrat', p: 320, w: 1.14, l: 1, mat: 'cord', stack: 1 },
@@ -200,6 +208,7 @@ export const SHOES = {
   low: { n: 'Low tops', stripe: 1 }, high: { n: 'High tops', top: 0.074, toe: 1 }, chunky: { n: 'Chunky', fat: 1.16, so: 0.037, stripe: 1, puffy: 0.35 }, slip: { n: 'Slip-ons', slip: 1, check: 1 },
   canvas: { n: 'Canvas', toe: 1, line: 1 },
   slides: { n: 'Slides and socks', b: 'val', p: 140, slide: 1, so: 0.03, fat: 1.08 },
+  fur: { n: 'Fur slides', b: 'val', p: 340, slide: 1, fur: 1, logo: 'valfur', so: 0.032, fat: 1.16 },
   foam: { n: 'Foam clogs', b: 'val', p: 240, clog: 1, fat: 1.2, so: 0.034, puffy: 0.6 },
   puffs: { n: 'Marshmallows', b: 'val', p: 380, fat: 1.27, so: 0.034, puffy: 1, laces: 'fat', stripe: 1 },
   slabs: { n: 'Double slabs', b: 'val', p: 460, top: 0.05, so: 0.056, fat: 1.12, toe: 1, line: 1 },
@@ -223,7 +232,13 @@ export function sewShoes(b, S, P, pantsHide) {
     const line = (a, k = 1) => { const c = Math.cos(a), s = Math.sin(a), z = Math.sign(s) * Math.abs(s) ** 0.86 * L0 * (S.split && s > 0 ? 1 - 0.27 * bump((a - PI / 2 - sg * 0.2) / 0.085) : 1), q = (z / L0 + 1) / 2, wide = 0.8 + 0.2 * Math.sin(clamp(q * 1.15 - 0.1) * PI * 0.75) ** 1.2; return [Math.sign(c) * Math.abs(c) ** 0.78 * W0 * wide * k - sg * 0.006 * clamp(q - 0.45) * 1.6, z * (k * 0.35 + 0.65) + zc]; };
     const R = [[0.5, 0], [0.93, 0], [0.985, 0.12], [1.0, 0.4], [0.995, 0.72], [0.975, 0.95], [0.93, 1], [0.8, 1]]; b.grid(B, S.split ? 90 : 32, R.length - 1, (u, v) => { const [k, h] = R[Math.round(v * (R.length - 1))], a = u * TAU, [x, z] = line(a, k), up = Math.max(0, Math.sin(a)) ** 6 * 0.012 * k + (S.run ? Math.max(0, -Math.sin(a)) ** 4 * 0.012 * h : 0); return [x * 1.04, y0 + h * so + up * (S.run ? 1.3 : 0.6), z * 1.02 - 0.0006]; }, { wrap: true, zone: (n, j) => ((S.line && j === 3) || (S.run && j === 4) ? C.shoe2 : S.glow ? C.sole : C.sole), flag: S.glow ? F.lens : 0, shine: S.glow ? 0.9 : 0.05, out: [0, y0 + so / 2, zc] });
     if (S.stack) for (const h of [0.34, 0.68]) b.grid(B, 32, 2, (u, v) => { const [x, z] = line(u * TAU, 1.012 - 0.01 * Math.abs(v - 0.5)); return [x * 1.045, y0 + (h + (v - 0.5) * 0.07) * so, z * 1.022 - 0.0006]; }, { wrap: true, pal: C.shoe2, out: [0, y0 + so / 2, zc] });
-    const base = y0 + so * 0.92; if (S.slide) { b.grid(B, 18, 12, (u, v) => { const a = u * TAU, [x, z] = line(a, 0.8), q = Math.sin((v * PI) / 2) ** 0.8, h = clamp((Math.sin(a) + 0.75) / 1.25), e = h * h * (3 - 2 * h); return [lerp(x, Math.cos(a) * 0.026, v ** 3), base + q * lerp(0.08, 0.038, e), lerp(z, -0.016, v ** (2.2 - e))]; }, { wrap: true, pal: C.white, flag: F.knit, out: [0, base, zc] }); b.grid(B, 16, 10, (u, v) => { const a = (u - 0.5) * PI * 1.04, w = v * TAU, z = 0.07 + Math.cos(w) * 0.036; return [Math.sin(a) * (W0 * 1.02 + 0.004 * Math.sin(w)), base - 0.006 + Math.cos(a) * (0.052 + 0.0045 * Math.sin(w) - (z - 0.07) * 0.2), z]; }, { pal: C.shoe, out: [0, base, 0.07] }); continue; }
+    const base = y0 + so * 0.92; if (S.slide) { b.grid(B, 18, 12, (u, v) => { const a = u * TAU, [x, z] = line(a, 0.8), q = Math.sin((v * PI) / 2) ** 0.8, h = clamp((Math.sin(a) + 0.75) / 1.25), e = h * h * (3 - 2 * h); return [lerp(x, Math.cos(a) * 0.026, v ** 3), base + q * lerp(0.08, 0.038, e), lerp(z, -0.016, v ** (2.2 - e))]; }, { wrap: true, pal: C.white, flag: F.knit, out: [0, base, zc] }); if (S.fur) {
+      // long soft fur: a thick strap and a ring around the foot, both a bit messy
+      const mess = (a, w, k) => k * (Math.sin(a * 23 + w * 3) * Math.sin(w * 7 + a * 5) + 0.6 * Math.sin(a * 41 + w * 11)), fz = { pal: C.shoe, flag: F.fuzz };
+      b.grid(B, 44, 26, (u, v) => { const a = (u - 0.5) * PI * 1.1, w = v * TAU, t = 0.0125 + mess(a, w, 0.0022), z = 0.066 + Math.cos(w) * (0.043 + t * 0.35); return [Math.sin(a) * (W0 * 1.04 + 0.006 + t * Math.sin(w)), base - 0.006 + Math.cos(a) * (0.058 + t * Math.sin(w) - (z - 0.066) * 0.22), z]; }, { ...fz, out: [0, base, 0.066] });
+      b.grid(B, 60, 12, (u, v) => { const a = u * TAU, w = v * TAU, t = 0.0088 + mess(a, w, 0.0016), [x, z] = line(a, 0.97), l = Math.hypot(x, z - zc) || 1; return [x + (x / l) * t * Math.cos(w), base + 0.002 + t * Math.sin(w), z + ((z - zc) / l) * t * Math.cos(w)]; }, { ...fz, wrap: true });
+      continue;
+    } b.grid(B, 16, 10, (u, v) => { const a = (u - 0.5) * PI * 1.04, w = v * TAU, z = 0.07 + Math.cos(w) * 0.036; return [Math.sin(a) * (W0 * 1.02 + 0.004 * Math.sin(w)), base - 0.006 + Math.cos(a) * (0.052 + 0.0045 * Math.sin(w) - (z - 0.07) * 0.2), z]; }, { pal: C.shoe, out: [0, base, 0.07] }); continue; }
     // the upper: up from the sole and in to the ankle
     const toeH = (0.036 + 0.008 * puffy) * (S.loafer ? 0.86 : 1) * (fat * 0.4 + 0.6), topY = S.clog ? 0.004 : S.loafer ? 0.006 : tall, oz = -0.016, or = S.clog ? 0.047 : 0.0435, U = (a, v) => {
       const s = Math.sin(a), f = Math.max(0, s) ** 0.75, [x, z] = line(a, 1 + puffy * 0.045 * Math.sin(v * PI)), ox = Math.cos(a) * or, ozz = oz + s * or * (S.loafer || S.clog ? 1.5 : 1.12), H = topY - base;
@@ -234,7 +249,7 @@ export function sewShoes(b, S, P, pantsHide) {
     // rolled edge at the ankle, tongue and laces
     b.grid(B, 22, 7, (u, v) => { const a = u * TAU, w = v * TAU, t = 0.0062 + 0.004 * puffy, p = U(a, 1); return [p[0] * (1 + Math.cos(w) * t * 18), p[1] + Math.sin(w) * t, (p[2] - oz) * (1 + Math.cos(w) * t * 18) + oz]; }, { wrap: true, pal: S.two ? C.shoe2 : C.shoe, shine: sh });
     if (P.l < 0.9 || P.cuff) b.put(cyl(0.039, 0.041, 0.05, 18, true), B, S.sock || S.split ? C.shoe : C.white, { at: [0, topY + 0.004, oz], flag: F.knit });
-    if (S.wave) for (const q of [-1, 1]) { const P0 = [[-0.55, 0.5], [-0.2, 0.62], [0.12, 0.36], [0.42, 0.56], [0.72, 0.34]].map(([d, v]) => { const p = U(q > 0 ? d : PI - d, v); return [p[0] + q * 0.0012, p[1], p[2]]; }); b.rope(B, P0, (k) => 0.0078 * (1 - 0.6 * k), C.shoe2, { n: 16, seg: 6, flat: 0.45, mid: [0, -0.02, 0.02], shine: sh }); }
+    if (S.wave) for (const q of [-1, 1]) { const P0 = [[-0.62, 0.3], [-0.3, 0.62], [0.06, 0.34], [0.42, 0.58], [0.8, 0.42], [1.02, 0.5]].map(([d, v]) => { const p = U(q > 0 ? d : PI - d, v); return [p[0] + q * 0.0012, p[1], p[2]]; }); b.rope(B, P0, (k) => 0.0105 * (1 - 0.72 * k), C.shoe2, { n: 26, seg: 6, flat: 0.45, mid: [0, -0.02, 0.02], shine: sh }); }
     if (S.heel) b.put(cyl(0.026, 0.03, 0.02, 16), B, C.sole, { at: [0, y0 - 0.004, zc - L0 + 0.034] });
     if (S.split) { for (let r = 0; r < 4; r++) { const p = U(PI, 0.5 + r * 0.14), q = U(0, 0.5 + r * 0.14), h = i ? q : p; b.put(rbox(0.003, 0.004, 0.013, 0.001), B, C.steel, { at: [h[0] + Math.sign(h[0]) * 0.002, h[1], h[2]], shine: 0.7 }); } }
     if (S.sock || S.split) continue;

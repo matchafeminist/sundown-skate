@@ -8,6 +8,7 @@ import { HAIR, HAIR_N } from './hair.js';
 import { HATS, HATS_N, FACES, fitFor } from './hats.js';
 import { TOPS, PANTS, SHOES, EXTRAS, sewTop, sewPants, sewShoes, hidesShoe, matOf, pmatOf } from './clothes.js';
 import { paintPrints, S as PS } from './prints.js';
+import { camoTex } from './gator.js';
 import { hang, inVersion, VER } from './versions.js';
 import { JOINTS } from '../skate/pose.js';
 
@@ -53,7 +54,7 @@ void body(out vec3 P, out vec3 N) {
 const VERT = `${SKIN} varying vec3 vP, vN, vL; flat varying vec4 vK; void main() { body(vP, vN); vL = position; vK = aK; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
 const FRAG = `
 varying vec3 vP, vN, vL; flat varying vec4 vK; ${LIGHT}
-uniform vec3 uPal[19]; uniform vec4 uFace, uTop, uMat, uLeg, uArtS, uArtP, uHalf, uSpl; uniform float uPls; uniform sampler2D uArt; uniform vec2 uLook; uniform float uFlash, uGhost;
+uniform vec3 uPal[19]; uniform vec4 uFace, uTop, uMat, uLeg, uArtS, uArtP, uHalf, uSpl; uniform float uPls, uSho; uniform sampler2D uArt, uCamo; uniform vec2 uLook; uniform float uFlash, uGhost;
 float band(float d, float w) { return 1. - smoothstep(-w, w, d); }
 vec3 faceOn(vec3 c, vec3 q) {
   if (q.z < 0.) return c; vec2 a = vec2(atan(q.x, q.z), asin(clamp(q.y / .98, -1., 1.))); float w = fwidth(a.y) + .004; vec2 m = vec2(abs(a.x), a.y);
@@ -78,12 +79,10 @@ float pic(int k, vec2 p) {
   float e = max(length(p * vec2(1., 1.) - vec2(0., .55)) - 1.12, length(p + vec2(0., .55)) - 1.12); return max(e, -(max(r - .4, -(r - .2)))); }
 // Where on the cloth we are for spots and dirt. On the body the joints are at the sides, where real seams are
 float WX;
-// Camo made of otter heads: big and small ones, every one turned a little
+// The gator camo: flowing shapes and gators, painted in gator.js. One picture goes around the body exactly once, so there is no seam
 vec3 ottery(vec3 c, vec3 d, vec2 p, float w) {
-  float n = texture2D(uNoise, p * .8).r; c = mix(c, c * .7 + vec3(.2, .19, .13), smoothstep(.5, .53, n));
-  for (int i = 0; i < 2; i++) { float s = i == 0 ? .118 : .083; vec2 q = p / s + (i == 0 ? vec2(0.) : vec2(.37, .61)); q.x += .5 * mod(floor(q.y), 2.); vec2 id = floor(q), e = fract(q) - .5; float a = (fract(sin(dot(id, vec2(12.9, 78.2))) * 437.5) - .5) * 1.5; e = mat2(cos(a), sin(a), -sin(a), cos(a)) * e; e.x = abs(e.x);
-    float h = min(length(e * vec2(.92, 1.05)) - .3, length(e - vec2(.23, .22)) - .1), f = min(length(e - vec2(.12, .06)) - .04, length((e - vec2(0., -.06)) * vec2(.8, 1.1)) - .055); f = min(f, max(abs(length(e - vec2(.06, -.1)) - .06) - .014, e.y + .1)); vec3 ink = i == 0 ? d : d * .42; c = mix(c, ink, band(max(h, -f) * s, w * .5 + .0006)); }
-  return c;
+  vec3 f = fwidth(vL); float px = max(max(f.x, f.y), min(f.z * .47, .02)); vec3 m = textureLod(uCamo, p / .47, log2(max(px * 760., 1.))).rgb; float k = clamp(px * 70., .05, .5);
+  c = mix(c, mix(c, d, .42) * 1.04, smoothstep(.5 - k, .5 + k, m.r)); c = mix(c, d, smoothstep(.5 - k, .5 + k, m.g)); return mix(c, d * .34, smoothstep(.5 - k, .5 + k, m.b));
 }
 // Camo in shades of one color, so a picture on top keeps its own
 vec3 camo(vec3 c, vec2 p) { float n = texture2D(uNoise, p * .75).r, m = texture2D(uNoise, p * .62 + .4).g, l = texture2D(uNoise, p.yx * .8).r; vec3 a = c; c = mix(c, a * .5, smoothstep(.5, .53, n)); c = mix(c, a * .22, smoothstep(.6, .63, m)); return mix(c, a + (1. - a) * .22, smoothstep(.62, .65, l)); }
@@ -107,7 +106,7 @@ vec3 cloth(int k, vec3 c, vec3 d, float x, float t, bool sleeve) {
   else if (k == 7) c = mix(d, c, smoothstep(.1, .8, t)); else if (k == 8) { float n = texture2D(uNoise, vec2(x, y) * .75).r, m = texture2D(uNoise, vec2(x, y) * .62 + .4).g; c = mix(c, d, smoothstep(.5, .53, n)); c = mix(c, c * .42, smoothstep(.6, .63, m)); } else if (k == 9) c = mix(c, d, sleeve ? 1. : 0.); else if (k == 10) c = mix(c, d, band(abs(t - .5) - .11, .006) * (sleeve ? 0. : 1.));
   else if (k == 11) { vec2 q = vec2(x, y) / .13; q.x += .5 * mod(floor(q.y), 2.); vec2 e = fract(q) - .5; float r = length(e * vec2(1., 1.05)), h = floor(q.y); c = mix(c, vec3(.95, .82, .5), band((r - .3) * .13, w) * step(-.02, e.y)); c = mix(c, d, band((r - .3) * .13, w) * step(e.y, -.02) * step(.4, fract(e.y * 9.))); vec2 l = fract(q + .5) - .5; float a = atan(l.y, l.x), n = length(l) - .1 - .16 * pow(abs(cos(a * 3.5)), 1.5); c = mix(c, d, band(n * .13, w)); }
   else if (k == 12) c = mix(c, d, band(abs(fract(y / .15 + .1) - .5) * .15 - .0375, w));
-  else if (k == 13) c = ottery(c, d, vec2(WX, y), w);
+  else if (k == 13) c = ottery(c, d, vec2(WX, y) * (sleeve ? 1.2467 : 1.), w);
   else if (k == 15) c = camo(c, vec2(WX, y));
   else if (k == 14) { float s = band(abs(fract(x / .058 + .5) - .5) * .058 - .0026, fwidth(x) + .0008); c = mix(c, d, sleeve ? 0. : s * .85); }
   return c;
@@ -125,12 +124,12 @@ void main() {
   int pal = int(vK.y + .5), f = int(vK.z + .5); vec3 c = uPal[pal], n = normalize(vN), v = normalize(cameraPosition - vP); float sh = vK.w / 255., skin = pal == 0 ? 1. : 0., fz = 0.; vec3 dl = fwidth(vL); WX = vL.x;
   if (f == 1) c = faceOn(c, vL / .2); else if (f == 5) c *= vec3(1.03, .84, .8);
   else if (f == 3) { vec4 q = texture2D(uNoise, vec2(atan(vL.x, vL.z) * .7, vL.y * .6)); c *= .82 + .4 * q.g; sh = .22; }
-  else if (f == 12) { float g = texture2D(uNoise, vL.xy * 5. + vL.z * 3.7).b, r = texture2D(uNoise, vL.zy * 7. + vL.x * 2.3).b; c *= .72 + .3 * g + .26 * r; fz = 1.; }
+  else if (f == 12) { float g = texture2D(uNoise, vL.xy * 5. + vL.z * 3.7).b, r = texture2D(uNoise, vL.zy * 7. + vL.x * 2.3).b; c *= .72 + .3 * g + .26 * r; fz = 1.; if (uSho > .5 && pal == 6 && vL.y > -.03) { vec2 q = vec2(vL.x / .05, (.066 - vL.z) / .05); if (max(abs(q.x), abs(q.y)) < 1.) { vec4 t = textureLod(uArt, vec2(.75 + q.x * .25, .75 - q.y * .25), log2(max(128. * max(dl.x, dl.z) / .05, 1.))); c = mix(c, t.rgb * t.rgb, t.a * .92); } } }
   else if (f == 13) { float r = length(vL.xz); c *= .86 + .2 * abs(sin(r * 420. + vL.y * 300.)) * clamp(1.4 - fwidth(r) * 200., 0., 1.); }
   else if (f == 14) { vec2 q = vec2(atan(vL.x, vL.z) * 26., vL.y * 130.); q.x += .5 * mod(floor(q.y), 2.); c *= 1. - .55 * step(length(fract(q) - .5), .26) * clamp(1.4 - fwidth(vL.y) * 150., 0., 1.); }
   else if (f == 11) { if (uArtS.z > 0. && vL.z > .05) { vec2 q = vec2(vL.x, vL.y - uArtS.w) / uArtS.z; if (max(abs(q.x), abs(q.y)) < 1.) { vec4 t = textureLod(uArt, vec2(.25 + q.x * .25, .75 - q.y * .25), log2(max(128. * max(dl.x, dl.y) / uArtS.z, 1.))); c = mix(c, t.rgb * t.rgb, t.a); } } }
   else if (f == 16) { vec2 q = vec2(vL.x + vL.y * .7, vL.y + vL.z * .47) / .075; vec2 e = floor(fract(q * .5) * 2.); c = mix(c, vec3(.93, .87, .74), e.x * .55); c = mix(c, mix(vec3(.12, .17, .34), vec3(.62, .13, .16), e.x), e.y * .55); float g = texture2D(uNoise, vL.xy * 5. + vL.z * 3.7).b; c *= .8 + .4 * g; fz = 1.; }
-  else if (f == 15) { if (pal == 2 && uTop.x > 12.5) { vec2 q = vK.x < 1.5 && vK.x > 0.5 ? (vL.y > .68 * length(vL) ? vL.xz * 1.1 + vec2(.03, .4) : vec2(atan(vL.x, vL.z) * .2, vL.y * 1.1)) : vec2(vL.x, vL.y + vL.z * .47); bool other = uHalf.w > .5 && vL.x > 0.; if (other) c = uHalf.rgb; if (uTop.x < 13.5) c = ottery(c, other ? c * .35 : uPal[3], q, .004); else if (uTop.x > 14.5) c = camo(c, q); } c = weave(c, int(uMat.x + .5), vL.x, vL.y + vL.z * .47, uMat.y > 1.5 ? 0. : uMat.y, sh, fz); }
+  else if (f == 15) { if (pal == 2 && uTop.x > 12.5) { vec2 q = vK.x < 1.5 && vK.x > 0.5 ? (vL.y > .68 * length(vL) ? vL.xz * 1.1 + vec2(.03, .4) : vec2(atan(vL.x, vL.z) * .2244, vL.y * 1.1)) : vec2(vL.x, vL.y + vL.z * .47); bool other = uHalf.w > .5 && vL.x > 0.; if (other) c = uHalf.rgb; if (uTop.x < 13.5) c = ottery(c, other ? c * .35 : uPal[3], q, .004); else if (uTop.x > 14.5) c = camo(c, q); } c = weave(c, int(uMat.x + .5), vL.x, vL.y + vL.z * .47, uMat.y > 1.5 ? 0. : uMat.y, sh, fz); }
   else if (f == 17) c *= .5 + .16 * smoothstep(-.05, .16, vL.z);
   else if (f == 4) { float a = b2a(); c *= .84 + .2 * a; }
   else if (f == 2 || f == 7) { float a = atan(vL.x, -vL.y), x = a * (f == 7 ? .06 : .13); WX = f == 7 ? x : .155 * asin(clamp(vL.x / (length(vL.xy) + 1e-4), -1., 1.)) + (vL.y > 0. ? .47 : 0.); int m = int(uMat.x + .5); bool other = uHalf.w > .5 && (f == 7 ? vK.x < 8.5 : vL.x > 0.); if (other) c = uHalf.rgb; c = cloth(int(uTop.x + .5), c, other ? c * .35 : uPal[3], x, vL.z, f == 7); if (m == 8 && f == 2) { vec2 q = vec2(x / .075, vL.z * .47 / .1), e = abs(fract(q) - .5), l = fract(q + .5) - .5; c = mix(c, uPal[3], step(e.x + e.y, .5) * step(.5, fract(floor(q.x) * .5 + .25)) ); c = mix(c, vec3(.95, .92, .86), band(min(abs(abs(l.x) - abs(l.y)), 1.) * .05 - .0012, .0012)); }
@@ -155,7 +154,7 @@ void main() {
       // holes over the knee with threads across
       if (uLeg.z > .5) { float n = texture2D(uNoise, vec2(x * 3., y * 5.)).r - .5; vec2 q = vec2((a - 1.57) / .62, (vL.z - (sg > 0. ? .47 : .5)) / .062); float h = length(q) - 1. + n * .7; vec2 q2 = vec2((a - 1.3) / .4, (vL.z - .25) / .022); if (sg > 0.) h = min(h, length(q2) - 1. + n * .8); float in_ = band(h * .06, .003), th2 = step(.62, fract(y / .0062 + n * 1.2)); c = mix(c, c * .5 + .5, band(abs(h) * .06 - .008, .003) * .8); c = mix(c, mix(uPal[0] * .92, vec3(.86, .87, .88), th2 * .8), in_); } } }
   else if (f == 9) { vec3 q = floor(vL * vec3(1., 1.15, 1.) / .021 + vec3(.5, .2, .1)); c = mix(c, uPal[12], mod(q.x + q.y + q.z, 2.)); }
-  // paint on the shoes. Otter camo only on the upper
+  // paint on the shoes. Gator camo only on the upper
   if (uSpl.w > .5) { int k = int(uSpl.w + .5); if (k == 5) { if (pal == 6) c = ottery(c, uPal[16], vec2(vL.z + .3, vL.y + abs(vL.x) * .8) * 1.7, .002); } else if (pal == 6 || pal == 16 || (pal == 7 && k < 3)) c = paint(c, vL, k, uSpl.rgb); }
   float nl = dot(n, uSun), l = smoothstep(-.18 - .22 * skin, .85, nl), st = l > 0. ? still(vP, n) * mix(1., moving(vP, n), smoothstep(0., .3, nl)) : 0., ao = sky(vP + vec3(0., .3, 0.), n);
   vec3 sunP = mix(uSunC, vec3(dot(uSunC, vec3(.3, .59, .11))), .45) * .92; vec3 amb = mix(uGndC, uSkyC, n.y * .5 + .5) * ao, lamp = lampsAt(vP + vec3(0., .4, 0.), n) * 1.15, li = amb * 1.06 + sunP * l * st + lamp; li += sunP * skin * vec3(.1, .03, .02) * (1. - abs(nl)) * st; li *= 1. + .42 * skin * (1. - smoothstep(.08, .5, dot(c, vec3(.3, .59, .11)))); /* so you can always see the face */
@@ -167,7 +166,7 @@ const depthFrag = 'void main() { gl_FragColor = vec4(1.); }';
 const INK = new THREE.Color();
 export class Person {
   constructor(stage, look) {
-    this.stage = stage; this.u = { ...U, uJ: { value: new Float32Array(JOINTS * 4) }, uPal: { value: Array.from({ length: 19 }, () => new THREE.Color('#888')) }, uFace: { value: new THREE.Vector4(0, 0.6, 0, 0) }, uTop: { value: new THREE.Vector4() }, uMat: { value: new THREE.Vector4() }, uLeg: { value: new THREE.Vector4() }, uArtS: { value: new THREE.Vector4() }, uArtP: { value: new THREE.Vector4() }, uHalf: { value: new THREE.Vector4() }, uSpl: { value: new THREE.Vector4() }, uPls: { value: 0 }, uArt: { value: null }, uHip: { value: 1 }, uLook: { value: new THREE.Vector2() }, uFlash: { value: 0 }, uGhost: { value: 0 }, uWide: { value: 1 } };
+    this.stage = stage; this.u = { ...U, uJ: { value: new Float32Array(JOINTS * 4) }, uPal: { value: Array.from({ length: 19 }, () => new THREE.Color('#888')) }, uFace: { value: new THREE.Vector4(0, 0.6, 0, 0) }, uTop: { value: new THREE.Vector4() }, uMat: { value: new THREE.Vector4() }, uLeg: { value: new THREE.Vector4() }, uArtS: { value: new THREE.Vector4() }, uArtP: { value: new THREE.Vector4() }, uHalf: { value: new THREE.Vector4() }, uSpl: { value: new THREE.Vector4() }, uPls: { value: 0 }, uSho: { value: 0 }, uCamo: { value: camoTex() }, uArt: { value: null }, uHip: { value: 1 }, uLook: { value: new THREE.Vector2() }, uFlash: { value: 0 }, uGhost: { value: 0 }, uWide: { value: 1 } };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG }); this.dep = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: `uniform mat4 uDyM; ${SKIN} void main() { vec3 p, n; body(p, n); gl_Position = uDyM * vec4(p, 1.); }`, fragmentShader: depthFrag, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.cast = new THREE.Mesh(this.mesh.geometry, this.dep); this.mesh.frustumCulled = this.cast.frustumCulled = false; stage.scene.add(this.mesh); stage.casters.add(this.cast); this.key = ''; this.wear(look);
   }
@@ -175,8 +174,8 @@ export class Person {
   wear(o) {
     const T = worn(o, 'top'), L = worn(o, 'pants'), H = worn(o, 'hat'), K = worn(o, 'shoes'), key = [o.top, o.pants, o.shoes, o.hat, o.hair, o.face, o.extra, o.gloves ? 1 : 0, T.shine || 0, K.shine || 0].join(); if (key !== this.key) { this.key = key; this.mesh.geometry.dispose(); this.mesh.geometry = this.cast.geometry = tailor(o); }
     const P = this.u.uPal.value, S = (i, c) => P[i].set(c || '#888888'), Q = (v, c, w) => { INK.set(c || '#000000'); v.set(INK.r, INK.g, INK.b, w); }; S(0, o.skin); S(1, o.hairC); S(2, o.topC); S(3, o.top2C); S(4, o.pantsC); S(5, o.pants2C || o.pantsC); S(6, o.shoeC); S(7, o.soleC || '#f6efe4'); S(8, o.hatC); S(9, o.hat2C); S(10, '#1c1822'); S(11, o.extraC || '#e99e54'); S(12, '#f7f1e8'); S(13, '#17121c'); S(14, '#c9c4d2'); S(15, '#f0c24a'); S(16, (K.c && K.c[2]) || o.soleC || '#f7f1e8'); S(17, '#b9793f'); S(18, o.faceC || o.extraC);
-    const art = T.art || ['', ''], at = T.at || [0, 0], own = !!T.art; this.u.uTop.value.set(o.pat || T.pat || 0, own ? 0 : o.pic || 0, 0.082, T.open ? 1 : 0); this.u.uMat.value.set(matOf(T), T.wash || 0, o.top === 'tank' ? 1 : 0, T.arms || 0); this.u.uLeg.value.set(pmatOf(L), L.side || 0, L.rip || 0, L.wash || 0); Q(this.u.uHalf.value, T.half, T.half ? 1 : 0); Q(this.u.uSpl.value, K.ink, K.spl || 0); this.u.uPls.value = L.spl || 0; this.u.uHip.value = L.w; this.u.uWide.value = [0.92, 1, 1.13][o.size ?? 1] || 1;
-    this.u.uArtS.value.set(art[0] ? T.as[0] : 0, art[1] ? T.as[1] : 0, H.logo ? H.ls || 0.05 : 0, H.ly || 0.137); this.u.uArtP.value.set(at[0], at[1], at[2] || 0.02, 0); this.print([[art[0], o.top2C, o.topC], [art[1], o.top2C, o.topC], [H.logo || '', o.hat2C, o.hatC]]);
+    const art = T.art || ['', ''], at = T.at || [0, 0], own = !!T.art; this.u.uTop.value.set(o.pat || T.pat || 0, own ? 0 : o.pic || 0, 0.082, T.open ? 1 : 0); this.u.uMat.value.set(matOf(T), T.wash || 0, o.top === 'tank' ? 1 : 0, T.arms || 0); this.u.uLeg.value.set(pmatOf(L), L.side || 0, L.rip || 0, L.wash || 0); Q(this.u.uHalf.value, T.half, T.half ? 1 : 0); Q(this.u.uSpl.value, K.ink, K.spl || 0); this.u.uPls.value = L.spl || 0; this.u.uSho.value = K.logo ? 1 : 0; this.u.uHip.value = L.w; this.u.uWide.value = [0.92, 1, 1.13][o.size ?? 1] || 1;
+    this.u.uArtS.value.set(art[0] ? T.as[0] : 0, art[1] ? T.as[1] : 0, H.logo ? H.ls || 0.05 : 0, H.ly || 0.137); this.u.uArtP.value.set(at[0], at[1], at[2] || 0.02, 0); this.print([[art[0], o.top2C, o.topC], [art[1], o.top2C, o.topC], [H.logo || '', o.hat2C, o.hatC], [K.logo || '', (K.c && K.c[2]) || '#f7f1e8', o.shoeC]]);
   }
   // Pictures on clothes are painted onto a little canvas, only when somebody wears one
   print(L) {

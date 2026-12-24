@@ -1,7 +1,7 @@
 // Every version a thing from the shop comes in. In the shop every one of them is bought on its own.
 // ['Name', color, second color, third color (only shoes), { what else is different }]. The first one is how it hangs in the shop.
 // The names and colors follow what clothes like these really come in. The order matters: saves remember the number, so add new ones at the end.
-// For shoes: spl = 1 paint drops in many colors, 2 = drops in one color (ink), 3 = painted over with a big brush (ink), 4 = scribbles, 5 = otter camo, 6 = dirty
+// For shoes: spl = 1 paint drops in many colors, 2 = drops in one color (ink), 3 = painted over with a big brush (ink), 4 = scribbles, 5 = gator camo, 6 = dirty
 const MULTI = { spl: 1 }, drops = (ink) => ({ spl: 2, ink }), brush = (ink) => ({ spl: 3, ink });
 const OTTER = [['Green camo', '#8f9b62', '#4c5a36'], ['Pink camo', '#f2a9bf', '#d9688f'], ['Yellow camo', '#d9b45a', '#7d5a30'], ['Blue camo', '#7fa9d6', '#2f5590'], ['Purple camo', '#9a83c4', '#54408a'], ['Red camo', '#c9524a', '#6e1f24'], ['Black camo', '#4a484f', '#17141c'], ['Grey camo', '#b5b3b5', '#6a676d']];
 const HALF = ['Half green, half purple', '#8f9b62', '#4c5a36', { half: '#8a72bd' }];
@@ -68,6 +68,7 @@ export const VERSIONS = {
   },
   shoes: {
     slides: [['Blue', '#3a5a8c', '#28324f', '#f7efe2'], ['Black', '#1d1b20', '#17141c', '#f7efe2'], ['White', '#f1eeea', '#dcd6cc', '#17141c'], ['Pink', '#f0a8b8', '#d9688f', '#f7efe2'], ['Red', '#c4262c', '#8f1a20', '#f7efe2']],
+    fur: [['Black', '#232126', '#17141c', '#f3efe9'], ['White', '#f3efe9', '#e2dcd2', '#17141c'], ['Pink', '#f2a9c4', '#e58bb0', '#f7f3ea'], ['Grey', '#a7a4a8', '#8a878c', '#17141c'], ['Blue', '#3f6fc4', '#2f5590', '#f3efe9'], ['Red', '#c4262c', '#8f1a20', '#f7f3ea'], ['Neon green', '#c4ea4a', '#a5cc30', '#17141c'], ['Cookie brown', '#8a6040', '#5a3a2c', '#f3efe9']],
     foam: [['Sand', '#e6dcc4', '#d8c8a8', '#d8c8a8'], ['Onyx', '#26242a', '#1d1b20', '#1d1b20'], ['Stone sage', '#a3a88c', '#8f9478', '#8f9478'], ['Ochre', '#c98a3a', '#b3772c', '#b3772c'], ['Clay red', '#a8503a', '#93422e', '#93422e'], ['Cream', '#f3eee0', '#e6dfcd', '#e6dfcd']],
     puffs: [['White and red', '#f7efe2', '#d9d2dc', '#e8553d'], ['All black', '#232126', '#17141c', '#3a3740'], ['Black and white', '#232126', '#f1eeea', '#f1eeea'], ['Blue', '#4a78c0', '#f1eeea', '#28324f'], ['Pink', '#f2b3c6', '#f7efe2', '#d9688f']],
     slabs: [['Black and white', '#17141c', '#f7efe2', '#8a8492'], ['White', '#f3efe9', '#f7efe2', '#c4262c'], ['All black', '#1d1b20', '#17141c', '#3a3740'], ['Red', '#b8262c', '#f7efe2', '#17141c'], ['Cream and gum', '#ece2cc', '#b9793f', '#8a6248']],
