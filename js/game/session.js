@@ -6,12 +6,14 @@
 import { VERSION, MAX_SESSION, SERVER } from '../config.js';
 import { num } from '../util.js';
 
-const ROOMS = 9, nap = (ms) => new Promise((y) => setTimeout(y, ms));
+export const ROOMS = 9;
+// Every version of the game has its own rooms, so everybody in a room has the same tricks and maps
+export const roomOf = (map, n) => `sundown-session-${VERSION.replace(/\W+/g, '-')}-${map}-${n}`;
+const nap = (ms) => new Promise((y) => setTimeout(y, ms));
 
 export class Session {
   constructor(party) { this.P = party; this.run = 0; this.stop(); this.told = {}; this.asleep = false; this.hidden = 0; this.rest = 45000; this.short = 0; this.avoid = 0; this.inAt = -1e9; this.movedAt = -1e9; }
-  // Every version of the game has its own rooms, so everybody in a room has the same tricks and maps
-  addr(n) { return `sundown-session-${VERSION.replace(/\W+/g, '-')}-${this.P.app.game.map.id}-${n}`; }
+  addr(n) { return roomOf(this.P.app.game.map.id, n); }
   // state: '' = not in it, 'look' = looking for a room, 'in', 'offline' = no internet, 'shut' = something blocks the way, 'full'
   stop() { this.run++; this.room = 0; this.state = ''; this.askT = 0; this.asking = false; this.asked = 0; this.next = 0; this.knocks = new Set(); this.heard = false; }
 
