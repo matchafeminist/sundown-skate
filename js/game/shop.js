@@ -1,6 +1,6 @@
 // Coins and the shop. You earn coins by skating and spend them on clothes. They never cost real money.
 // What an item costs is written next to it: tops, pants, shoes and extras in js/gfx/clothes.js, hats and glasses in js/gfx/hats.js.
-// Its colors are in js/gfx/versions.js. You buy a thing once and get all of its versions.
+// Its colorways are in js/gfx/versions.js. You buy every colorway on its own.
 import { ITEMS } from '../gfx/person.js';
 import { rng } from '../util.js';
 
@@ -13,12 +13,17 @@ export const PAY = {
   gold: 40,                   // a golden wheel
   race: [0, 40, 80, 150],     // bronze, silver, gold. A better medal later pays the difference
   trick: 10,                  // a trick you never landed before
+  hoop: 15, hoopWin: 40, hoopDay: 300, // a basketball game, a win, and never more than this on one day
   start: 100,                 // what a new skater has in the pocket
 };
 const RACK = 6, OFF = 0.3; // things on the rack of the day, and how much cheaper they are
 
-// Everything you can buy: { k: kind, v: name in the code, n: name, p: price, b: brand, c: its colors }
-export const GOODS = Object.entries(ITEMS).flatMap(([k, L]) => Object.entries(L).filter(([, o]) => o.p).map(([v, o]) => ({ k, v, n: o.n, p: o.p, b: o.b, c: o.c })));
+// Designer labels cost more: their prices in clothes.js and hats.js are multiplied by this
+export const LABEL = { val: 2.5, nie: 2.5, otter: 2.2, moln: 2, deal: 1.8, costa: 1.6 };
+const tag = (p, b) => { const n = p * (LABEL[b] || 1), s = n >= 1000 ? 50 : 10; return Math.round(n / s) * s; };
+
+// Everything you can buy: { k: kind, v: name in the code, n: name, p: price of one colorway, p0: the price before the label, b: brand, c: its colors }
+export const GOODS = Object.entries(ITEMS).flatMap(([k, L]) => Object.entries(L).filter(([, o]) => o.p).map(([v, o]) => ({ k, v, n: o.n, p: tag(o.p, o.b), p0: o.p, b: o.b, c: o.c })));
 // Finished looks in the shop. One tap tries everything on. i = which version, when it is not the first one
 export const BOOK = [
   { n: 'Quiet and washed', b: 'moln', w: { top: 'molnlong', pants: 'mud', shoes: 'runner', hat: 'none', extra: 'none', face: 'none' } },
@@ -43,9 +48,12 @@ export class Shop {
   rack(day = dayOf()) { if (this.day !== day) { this.day = day; const r = rng(day * 7919 + 13), L = GOODS.slice(), O = [], kinds = {}; while (O.length < RACK && L.length) { const g = L.splice(Math.floor(r() * L.length), 1)[0]; if ((kinds[g.k] || 0) > 1) continue; kinds[g.k] = (kinds[g.k] || 0) + 1; O.push(g); } this.today = O; } return this.today; }
   // Hours until the rack changes
   left() { const n = new Date(), e = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); return Math.max(1, Math.ceil((e - n) / 36e5)); }
-  has(k, v) { return !good(k, v) || !!this.save.d.own[k + ':' + v]; }
+  // Which colorways of a thing are yours. In a save, 1 = all of them (bought before version 1.9), or else a list of numbers
+  mine(k, v) { const o = this.save.d.own[k + ':' + v], n = (((ITEMS[k] || {})[v] || {}).v || [0]).length; return !o ? [] : Array.isArray(o) ? o : Array.from({ length: n }, (_, i) => i); }
+  // Is it yours? i = which colorway, or leave it out for any of them
+  has(k, v, i = null) { if (!good(k, v)) return true; const o = this.mine(k, v); return i === null ? o.length > 0 : o.includes(i); }
   price(k, v) { const g = good(k, v); return !g ? 0 : this.rack().includes(g) ? Math.round((g.p * (1 - OFF)) / 10) * 10 : g.p; }
-  buy(k, v) { const p = this.price(k, v), d = this.save.d; if (this.has(k, v)) return true; if (d.coins < p) return false; d.coins -= p; d.own[k + ':' + v] = 1; this.save.put(); return true; }
+  buy(k, v, i = 0) { const p = this.price(k, v), d = this.save.d; if (this.has(k, v, i)) return true; if (d.coins < p) return false; d.coins -= p; d.own[k + ':' + v] = [...this.mine(k, v), i].sort((a, b) => a - b); this.save.put(); return true; }
 
   // ---- earning
   earn(n) { n = Math.round(n); if (!(n > 0)) return 0; const d = this.save.d; d.coins = Math.min(999999, d.coins + n); this.save.soon(); this.on('coins', { n, all: d.coins }); return n; }

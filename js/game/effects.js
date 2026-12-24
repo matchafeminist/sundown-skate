@@ -34,6 +34,9 @@ export class Effects {
       case 'off': play('off'); break;
       case 'wall': play('land', { k: 0.4, feel: FEEL.wall }); this.dust(p, 3, { a: 0.25 }); break;
       case 'dropin': play('land', { k: 0.25, feel: s.feel, v: 0.7 }); break;
+      case 'skid': play('revert', { v: 0.6 + sp * 0.6, p: 0.85 }); this.dust(p, 5, { feel: s.feel, a: 0.3, w: s.v, v: 0.9 }); break;
+      case 'skidstop': play('catch', { p: 0.75, v: 0.5 }); this.dust(p, 6, { feel: s.feel, a: 0.28, v: 0.8 }); break;
+      case 'setdrop': play('lock', { kind: e.ramp ? 'metal' : 'stone', k: 0.2, v: 0.6 }); break;
       case 'pivot': play('revert', { v: 0.5 + sp * 0.5 }); break;
       case 'scrape': play('scrape'); break;
       case 'bump': play('bump', { k: clamp((e.v || 1) / 5) }); break;
@@ -56,7 +59,7 @@ export class Effects {
     // light behind the wheels: while you boost, and while your line is Wild or better
     if ((s.boostT > 0 || s.heat > 2) && s.mode !== 'bail' && s.mode !== 'foot' && V.len(s.v) > 1) { const b = s.boostT > 0, c = s.heat > 2 ? HEAT[s.heat] : '#ffc873'; if (n(b ? 80 : 14 + s.heat * 9)) this.fx.spawn({ x: p[0] - s.f[0] * 0.25 + (R() - 0.5) * 0.24, y: p[1] + 0.05 + R() * 0.12, z: p[2] - s.f[2] * 0.25 + (R() - 0.5) * 0.24, vx: s.v[0] * 0.18, vy: 0.25 + R() * 0.5, vz: s.v[2] * 0.18, s: b ? 0.3 : 0.2, s1: 0.03, life: 0.35 + R() * 0.3, c, k: 1.7, a: 0.85, tile: R() < 0.3 ? T.star : T.glow, add: 1, fin: 0.05 }); }
     if (s.grind) { const r = s.grind.rail, metal = r ? r.kind === 'rail' || r.kind === 'coping' : s.grind.metal; if (metal) { if (n(46)) this.sparks(p, 2, s.v, dark ? 1.3 : 1); } else if (n(22)) this.dust(p, 1, { a: 0.28, w: s.v, v: 0.5 }); }
-    if (s.mode === 'ride') { const sp = V.len(s.v); if ((s.slide > 0.3 || s.pivot) && sp > 2 && n(40)) this.dust(p, 1, { feel: s.feel, a: 0.3, w: s.v, v: 0.6 }); if ((s.feel === FEEL.grass || s.feel === FEEL.sand) && sp > 1 && n(26)) this.dust(p, 1, { feel: s.feel, a: 0.34, w: s.v, v: 0.8 }); }
+    if (s.mode === 'ride') { const sp = V.len(s.v); if ((s.slide > 0.3 || s.pivot) && sp > 1.2 && n(Math.abs(s.gYaw || 0) > 40 ? 110 : 40)) { const L = V.cross(s.u, s.f), o = Math.abs(s.gYaw || 0) > 40 ? (R() - 0.5) * 0.7 : 0; this.dust([p[0] + L[0] * o, p[1] + L[1] * o, p[2] + L[2] * o], 1, { feel: s.feel, a: 0.32, w: s.v, v: 0.7 }); } if ((s.feel === FEEL.grass || s.feel === FEEL.sand) && sp > 1 && n(26)) this.dust(p, 1, { feel: s.feel, a: 0.34, w: s.v, v: 0.8 }); }
     if (s.mode === 'bail' && s.doll) { if (s.doll.thud > 1.8 && !s.doll.wet) { const q = s.doll.thud; s.doll.thud = 0; this.react({ k: 'thud', v: q }, s, s.mine); } }
   }
 }
