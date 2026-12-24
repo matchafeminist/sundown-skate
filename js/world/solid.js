@@ -3,6 +3,7 @@ import { V, clamp } from '../util.js';
 import { FEEL } from './build.js';
 
 const CELL = 2, RCELL = 4;
+const BACK = -0.3; // surfaces that face down more than this have no solid back
 
 export class Solid {
   constructor(b) {
@@ -41,7 +42,8 @@ export class Solid {
     this.setRails(b.rails);
   }
 
-  // Shoot a line. Only fronts count, so you can look out of the inside of things.
+  // Shoot a line. Things are solid from both sides, so nobody walks through a thin wall from behind or jumps up through a roof.
+  // One exception: the inside of a bottom is never a floor.
   ray(ox, oy, oz, dx, dy, dz, max) {
     const { P, G, start, items, seen, nx, nz } = this, st = ++this.stamp; let best = max, tri = -1, bu = 0, bv = 0;
     let i = Math.floor((ox - this.x0) / CELL), j = Math.floor((oz - this.z0) / CELL);
@@ -52,7 +54,7 @@ export class Solid {
         const c = j * nx + i;
         for (let k = start[c], e = start[c + 1]; k < e; k++) {
           const q = items[k]; if (seen[q] === st) continue; seen[q] = st;
-          const g3 = q * 3, dn = dx * G[g3] + dy * G[g3 + 1] + dz * G[g3 + 2]; if (dn > -1e-7) continue;
+          const g3 = q * 3, dn = dx * G[g3] + dy * G[g3 + 1] + dz * G[g3 + 2]; if (dn > -1e-7 && (dn < 1e-7 || G[g3 + 1] < BACK)) continue;
           const o = q * 9, ax = P[o], ay = P[o + 1], az = P[o + 2], t = ((ax - ox) * G[g3] + (ay - oy) * G[g3 + 1] + (az - oz) * G[g3 + 2]) / dn;
           if (t < 0 || t >= best) continue;
           const e1x = P[o + 3] - ax, e1y = P[o + 4] - ay, e1z = P[o + 5] - az, e2x = P[o + 6] - ax, e2y = P[o + 7] - ay, e2z = P[o + 8] - az;
@@ -67,8 +69,8 @@ export class Solid {
     }
     if (tri < 0) return null;
     const h = this.hit, N = this.N, o = tri * 9, w = 1 - bu - bv;
-    let a = N[o] * w + N[o + 3] * bu + N[o + 6] * bv, b = N[o + 1] * w + N[o + 4] * bu + N[o + 7] * bv, c = N[o + 2] * w + N[o + 5] * bu + N[o + 8] * bv; const l = Math.hypot(a, b, c) || 1;
-    h.t = best; h.tri = tri; h.x = ox + dx * best; h.y = oy + dy * best; h.z = oz + dz * best; h.n = [a / l, b / l, c / l]; h.g = [G[tri * 3], G[tri * 3 + 1], G[tri * 3 + 2]]; h.feel = this.F[tri];
+    let a = N[o] * w + N[o + 3] * bu + N[o + 6] * bv, b = N[o + 1] * w + N[o + 4] * bu + N[o + 7] * bv, c = N[o + 2] * w + N[o + 5] * bu + N[o + 8] * bv; const g3 = tri * 3, side = dx * G[g3] + dy * G[g3 + 1] + dz * G[g3 + 2] > 0 ? -1 : 1, l = (Math.hypot(a, b, c) || 1) * side;
+    h.t = best; h.tri = tri; h.x = ox + dx * best; h.y = oy + dy * best; h.z = oz + dz * best; h.n = [a / l, b / l, c / l]; h.g = [G[g3] * side, G[g3 + 1] * side, G[g3 + 2] * side]; h.feel = this.F[tri];
     return h;
   }
   // Straight down: how high is the ground here?
@@ -87,7 +89,11 @@ export class Solid {
         for (let k = start[cc], e = start[cc + 1]; k < e; k++) {
           const q = items[k]; if (seen[q] === st) continue; seen[q] = st;
           const g3 = q * 3, o = q * 9, d = (c[0] - P[o]) * G[g3] + (c[1] - P[o + 1]) * G[g3 + 1] + (c[2] - P[o + 2]) * G[g3 + 2];
-          if (d >= bd || d < -r * 0.6) continue;
+          if (d < -r * 0.6) { // behind it: push back out on that side
+            if (d <= -bd || G[g3 + 1] < BACK) continue; const w = near(c, P, o), dd = w[3]; if (dd >= bd) continue;
+            bd = dd; bt = q; bn = [(c[0] - w[0]) / dd, (c[1] - w[1]) / dd, (c[2] - w[2]) / dd]; continue;
+          }
+          if (d >= bd) continue;
           const w = near(c, P, o), dd = w[3]; if (dd >= bd || (d < 0 && dd > 0.02 - d)) continue; /* next to it, not inside it */
           bd = dd; bt = q; bn = dd > 1e-4 && d > 0 ? [(c[0] - w[0]) / dd, (c[1] - w[1]) / dd, (c[2] - w[2]) / dd] : [G[g3], G[g3 + 1], G[g3 + 2]];
           if (d <= 0) bd = -dd;
