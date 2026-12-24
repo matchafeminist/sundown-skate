@@ -1,7 +1,7 @@
 // Almost every number and word you might want to change lives here.
-export const VERSION = '1.7';
+export const VERSION = '1.9';
 // Make this one higher every time you put new files online. Pages that are still open see it and get the new files (js/fresh.js)
-export const BUILD = 3;
+export const BUILD = 5;
 export const MAX_PLAYERS = 8;   // in a party
 export const MAX_SESSION = 12;  // in one room of the big session
 // The address of your own server for the big session and parties, like 'wss://sundown-skate.YOUR-NAME.workers.dev'.
@@ -17,6 +17,7 @@ export const SKATE = {
   topPush: 7.4,        // pushing can not make you faster than this (about 27 km/h)
   drag: 0.0062,        // air. Higher = slower downhill
   brake: 4.2,
+  skid: 9.5,           // sliding to a stop: speed you lose every second
   turn: 1.75,          // smallest circle you can ride, in meters
   carve: 10.5,         // how hard you can lean at speed
   pump: 2.7,           // speed you gain by pumping ramps
