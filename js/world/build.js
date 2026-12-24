@@ -5,7 +5,7 @@ import { V, TAU, clamp } from '../util.js';
 // How a surface looks (the drawing code knows these numbers).
 export const PAT = { plain: 0, concrete: 1, asphalt: 2, wood: 3, brick: 4, checker: 5, tile: 6, grass: 7, sand: 8, roof: 9, windows: 10, stripes: 11, metal: 12, ridges: 13, mural: 14, dots: 15, plaster: 16, leaves: 17, rock: 18, paint: 19, neon: 20, screen: 21, planks: 22, grate: 23 };
 // How a surface feels under the wheels.
-export const FEEL = { concrete: 0, wood: 1, metal: 2, brick: 3, grass: 4, sand: 5, water: 6, wall: 7, asphalt: 8 };
+export const FEEL = { concrete: 0, wood: 1, metal: 2, brick: 3, grass: 4, sand: 5, water: 6, wall: 7, asphalt: 8, mesh: 9 }; // mesh: a wall you can see through
 
 const hex = new Map();
 export const rgb = (h) => {

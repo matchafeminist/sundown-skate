@@ -9,10 +9,12 @@ export class Land {
   pad(x0, z0, x1, z1, y, m = 8, hole = true) { this.F.push({ x0, z0, x1, z1, y, m, b: [x0 - m, z0 - m, x1 + m, z1 + m] }); if (hole) this.holes.push([x0, z0, x1, z1]); return this; }
   // A street through the hills. pts: [x, y, z]
   way(pts, w, m = 7) { const b = [1e9, 1e9, -1e9, -1e9]; for (const [x, , z] of pts) { b[0] = Math.min(b[0], x - w - m); b[1] = Math.min(b[1], z - w - m); b[2] = Math.max(b[2], x + w + m); b[3] = Math.max(b[3], z + w + m); } this.F.push({ pts, w: w / 2, m, b }); return this; }
-  h(x, z) {
+  // early: without the places that were added later, so everything else stays where it was
+  late(from) { for (const f of this.F.slice(from)) f.late = true; return this; }
+  h(x, z, early = false) {
     let y = this.base(x, z);
     for (const f of this.F) {
-      const b = f.b; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; let d, t;
+      if (early && f.late) continue; const b = f.b; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; let d, t;
       if (f.pts) { let best = 1e9; for (let i = 0; i < f.pts.length - 1; i++) { const p = f.pts[i], q = f.pts[i + 1], dx = q[0] - p[0], dz = q[2] - p[2], k = clamp(((x - p[0]) * dx + (z - p[2]) * dz) / (dx * dx + dz * dz || 1)), e = Math.hypot(x - p[0] - dx * k, z - p[2] - dz * k); if (e < best) { best = e; t = lerp(p[1], q[1], k); } } d = Math.max(0, best - f.w); if (d <= 0) t -= 0.3; else t -= 0.03; } else { d = Math.hypot(Math.max(f.x0 - x, 0, x - f.x1), Math.max(f.z0 - z, 0, z - f.z1)); t = f.y - 0.03; }
       y = lerp(y, t, 1 - smooth(0, f.m, d));
     }

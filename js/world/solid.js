@@ -8,7 +8,7 @@ const BACK = -0.3; // surfaces that face down more than this have no solid back
 export class Solid {
   constructor(b) {
     const n = this.count = b.cf.length;
-    const P = this.P = Float32Array.from(b.cp), N = this.N = Float32Array.from(b.cn), G = this.G = new Float32Array(n * 3); this.F = Uint8Array.from(b.cf);
+    const P = this.P = Float32Array.from(b.cp), N = this.N = Float32Array.from(b.cn), G = this.G = new Float32Array(n * 3); this.F = Uint8Array.from(b.cf); this.thin = this.F.map((f) => (f === FEEL.mesh ? 1 : 0)); for (let i = 0; i < n; i++) if (this.thin[i]) this.F[i] = FEEL.wall; // fences: walls for you, air for the camera
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (let i = 0; i < n; i++) {
       const o = i * 9, ax = P[o], ay = P[o + 1], az = P[o + 2], ux = P[o + 3] - ax, uy = P[o + 4] - ay, uz = P[o + 5] - az, vx = P[o + 6] - ax, vy = P[o + 7] - ay, vz = P[o + 8] - az;
@@ -44,7 +44,8 @@ export class Solid {
 
   // Shoot a line. Things are solid from both sides, so nobody walks through a thin wall from behind or jumps up through a roof.
   // One exception: the inside of a bottom is never a floor.
-  ray(ox, oy, oz, dx, dy, dz, max) {
+  // through: fences do not count
+  ray(ox, oy, oz, dx, dy, dz, max, through = false) {
     const { P, G, start, items, seen, nx, nz } = this, st = ++this.stamp; let best = max, tri = -1, bu = 0, bv = 0;
     let i = Math.floor((ox - this.x0) / CELL), j = Math.floor((oz - this.z0) / CELL);
     const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, tx = Math.abs(dx) > 1e-9 ? CELL / Math.abs(dx) : 1e18, tz = Math.abs(dz) > 1e-9 ? CELL / Math.abs(dz) : 1e18;
@@ -53,7 +54,7 @@ export class Solid {
       if (i >= 0 && j >= 0 && i < nx && j < nz) {
         const c = j * nx + i;
         for (let k = start[c], e = start[c + 1]; k < e; k++) {
-          const q = items[k]; if (seen[q] === st) continue; seen[q] = st;
+          const q = items[k]; if (seen[q] === st || (through && this.thin[q])) continue; seen[q] = st;
           const g3 = q * 3, dn = dx * G[g3] + dy * G[g3 + 1] + dz * G[g3 + 2]; if (dn > -1e-7 && (dn < 1e-7 || G[g3 + 1] < BACK)) continue;
           const o = q * 9, ax = P[o], ay = P[o + 1], az = P[o + 2], t = ((ax - ox) * G[g3] + (ay - oy) * G[g3 + 1] + (az - oz) * G[g3 + 2]) / dn;
           if (t < 0 || t >= best) continue;
