@@ -54,6 +54,8 @@ export class Closet {
   wear() { this.app.game.wear(); this.app.save.soon(); this.draw(); }
 
   // ---- trying on and buying
+  // A present from a code: put it on right away
+  gift(g) { this.undo(g.k); Object.assign(this.L, { [g.k]: g.v }, coat(g.k, g.v, g.i)); this.shot = LOOK_AT[g.k]; this.turn = -0.32; this.wear(); this.app.hud.toast(`You got the ${g.n}!`, { s: 'It is yours, for free', i: 'bag', col: '#4fc387', ms: 3200 }); }
   undo(k) { const t = this.trial[k]; if (!t) return; Object.assign(this.L, t); delete this.trial[k]; }
   // Put on a hat, a top... Things you do not own are only tried on
   put(k, v) {
@@ -93,7 +95,7 @@ export class Closet {
   }
   part(t, k) { const S = this.app.game.shop, G = this.app.game.goals, mine = (v) => S.has(k, v) && !G.locked(k, v), a = WEAR[k].filter(mine), b = WEAR[k].filter((v) => !mine(v)); return [h('div', 'h3', t), h('div', 'grid photos', a.map((v) => this.card(k, v))), b.length ? [h('div', 'h3', icon('lock'), 'Not yours yet'), h('div', 'grid photos', b.map((v) => this.card(k, v)))] : null]; }
   shop_() {
-    const S = this.app.game.shop, R = S.rack(), n = S.left(); return h('div', '', h('p', 'note', 'Tap something to try it on. Every colorway is sold on its own. You get coins for good lines, challenges, races, golden wheels and new tricks.'), h('div', 'h3', 'Cheaper today', h('em', '', n > 1 ? `new things in ${n} hours` : 'new things soon')), h('div', 'grid photos', R.map((g) => this.card(g.k, g.v, true))), h('div', 'h3', 'Looks', h('em', '', 'tap to try on everything')), this.book(),
+    const S = this.app.game.shop, R = S.rack(), n = S.left(); return h('div', '', h('p', 'note', 'Tap something to try it on. Every colorway is sold on its own. You get coins for good lines, challenges, races, golden wheels and new tricks.'), h('div', 'h3', 'Got a code?'), this.app.menu.codes((g) => this.gift(g)), h('div', 'h3', 'Cheaper today', h('em', '', n > 1 ? `new things in ${n} hours` : 'new things soon')), h('div', 'grid photos', R.map((g) => this.card(g.k, g.v, true))), h('div', 'h3', 'Looks', h('em', '', 'tap to try on everything')), this.book(),
       Object.keys(BRANDS).map((b) => [h('div', 'brand b-' + b, h('b', '', BRANDS[b]), h('span', '', ABOUT[b])), h('div', 'grid photos', GOODS.filter((g) => g.b === b).sort((x, y) => x.p - y.p).map((g) => this.card(g.k, g.v, true)))]));
   }
 
