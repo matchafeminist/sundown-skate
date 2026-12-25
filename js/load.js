@@ -1,6 +1,6 @@
 // The loading screen: a line of text and a bar that shows how far it is.
 const box = document.getElementById('load'), text = box && box.querySelector('p'), bar = box && box.querySelector('.bar'), fill = bar && bar.querySelector('i');
-const FILES = 79; // about how many files the game has: the bar counts them as they come in
+const FILES = 80; // about how many files the game has: the bar counts them as they come in
 let at = 0;
 export const say = (t) => { if (text) text.textContent = t; };
 // k = how much is done, from 0 to 1. sec = how long the bar takes to get there. It never goes back
