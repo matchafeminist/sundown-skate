@@ -19,13 +19,17 @@ export const PAY = {
 const RACK = 6, OFF = 0.3; // things on the rack of the day, and how much cheaper they are
 
 // Designer labels cost more: their prices in clothes.js and hats.js are multiplied by this
-export const LABEL = { val: 2.5, nie: 2.5, otter: 2.2, moln: 2, deal: 1.8, costa: 1.6 };
+export const LABEL = { val: 2.5, nie: 2.5, otter: 2.2, moln: 2, deal: 1.8, costa: 1.6, hommie: 2.4, eight: 2.2, drama: 1.7, hog: 1.5 };
 const tag = (p, b) => { const n = p * (LABEL[b] || 1), s = n >= 1000 ? 50 : 10; return Math.round(n / s) * s; };
 
 // Everything you can buy: { k: kind, v: name in the code, n: name, p: price of one colorway, p0: the price before the label, b: brand, c: its colors }
 export const GOODS = Object.entries(ITEMS).flatMap(([k, L]) => Object.entries(L).filter(([, o]) => o.p).map(([v, o]) => ({ k, v, n: o.n, p: tag(o.p, o.b), p0: o.p, b: o.b, c: o.c })));
 // Finished looks in the shop. One tap tries everything on. i = which version, when it is not the first one
 export const BOOK = [
+  { n: 'Ballhog: torn poster', b: 'drama', w: { top: 'collage', pants: 'wordleg', shoes: 'winged', hat: 'none', extra: 'wallet', face: 'none' } },
+  { n: 'Ballhog: who asked', b: 'eight', w: { top: 'moptop', pants: 'waxed', shoes: 'loose', hat: 'none', extra: 'chains', face: 'none' } },
+  { n: 'Ballhog: never passes', b: 'hog', w: { top: 'hogjersey', pants: 'blown', shoes: 'hogs', hat: 'none', extra: 'none', face: 'none' }, i: { shoes: 3 } },
+  { n: 'Ballhog: front row 2003', b: 'hommie', w: { top: 'teddy', pants: 'mudslim', shoes: 'harness', hat: 'none', extra: 'skinny', face: 'slim' } },
   { n: 'Quiet and washed', b: 'moln', w: { top: 'molnlong', pants: 'mud', shoes: 'runner', hat: 'none', extra: 'none', face: 'none' } },
   { n: 'Front row', b: 'val', w: { top: 'valhood', pants: 'valsweat', shoes: 'triple', hat: 'valcap', extra: 'crisps', face: 'none' } },
   { n: 'Not really asleep', b: 'val', w: { top: 'valpuff', pants: 'leather', shoes: 'sock', hat: 'none', extra: 'moon', face: 'slim' } },
