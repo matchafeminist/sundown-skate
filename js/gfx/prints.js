@@ -2,6 +2,7 @@
 // Every picture is 256 by 256. All brands, names and logos are made up. Never put a real one here: names of real brands are protected.
 import { TAU, PI, rng } from '../util.js';
 import { gator, waves, bubbles } from './gator.js';
+import { HOGS } from './hog.js';
 export const S = 256;
 
 const F1 = '800 {}px Bricolage, "Arial Black", sans-serif', F2 = '700 {}px Inter, Arial, sans-serif', F3 = 'italic 700 {}px Georgia, serif';
@@ -25,6 +26,7 @@ const sunset = (g, x, y, r, a, b, c) => { g.save(); g.beginPath(); g.arc(x, y, r
 const palm = (g, x, y, s, c) => { g.save(); g.translate(x, y); g.scale(s, s); path(g, 'M-6 90C2 50 2 20-8-20', null, c, 9); for (const [k, l] of [[-2.8, 58], [-2.2, 54], [-1.4, 46], [-0.7, 54], [-0.1, 58], [0.5, 44], [2.6, 44]]) { const ex = -8 + Math.cos(k) * l, ey = -20 + Math.sin(k) * l * 0.7 + 20; path(g, `M-8-20Q${-8 + Math.cos(k) * l * 0.6} ${-38 + Math.sin(k) * l * 0.8} ${ex} ${ey}Q${-8 + Math.cos(k) * l * 0.5} ${-14 + Math.sin(k) * l * 0.5}-8-20Z`, c); } g.restore(); };
 
 export const PRINTS = {
+  ...HOGS,
   sunset: (g, a, b) => { sunset(g, 128, 104, 74, a, b); say(g, 'SUNDOWN', 128, 202, 44, a); say(g, 'SKATE CLUB', 128, 234, 20, a, F2); },
   sunsmall: (g, a, b) => { sunset(g, 128, 128, 100, a, b); },
   sunback: (g, a, b) => { sunset(g, 128, 130, 78, a, b); curve(g, 'SKATE TILL SUNDOWN', 128, 130, 102, -1.55, 1.55, 25, a); palm(g, 60, 158, 0.7, a); palm(g, 200, 164, 0.6, a); },

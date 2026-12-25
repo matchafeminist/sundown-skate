@@ -8,9 +8,9 @@ const FRONT = -PI / 2, BACK = PI / 2, bump = (x) => Math.exp(-x * x);
 // What cloth is made of, as a number for the drawing code
 const MAT = { cotton: 0, knit: 1, cord: 2, fuzz: 3, satin: 4, nylon: 5, denim: 6, leather: 7, argyle: 8 };
 // The invented brands
-export const BRANDS = { moln: 'Moln Studios', val: 'Valendiaga', deal: 'Superme', otter: 'GATOR', nie: 'Maison Niemand', curbrat: 'Curb Rat', nitebus: 'Nitebus', costa: 'Costa Lenta', nana: 'Nana Knit Club', sundown: 'Sundown Club' };
+export const BRANDS = { hog: 'Hogball', hommie: 'Slim Hommie', eight: 'Number (E)ight', drama: 'Drama Queen', moln: 'Moln Studios', val: 'Valendiaga', deal: 'Superme', otter: 'GATOR', nie: 'Maison Niemand', curbrat: 'Curb Rat', nitebus: 'Nitebus', costa: 'Costa Lenta', nana: 'Nana Knit Club', sundown: 'Sundown Club' };
 // One line about each, for the shop
-export const ABOUT = { moln: 'Washed, faded and very quiet', val: 'Huge, black and far too serious', deal: 'A price sticker on everything', otter: 'Camo that looks back at you', nie: 'Nobody knows who made it', curbrat: 'Made for falling down', nitebus: 'For the way home at 3 a.m.', costa: 'Always on holiday', nana: 'Knitted by Nana herself', sundown: 'The home team' };
+export const ABOUT = { moln: 'Washed, faded and very quiet', val: 'Huge, black and far too serious', deal: 'A price sticker on everything', otter: 'Camo that looks back at you', nie: 'Nobody knows who made it', curbrat: 'Made for falling down', nitebus: 'For the way home at 3 a.m.', costa: 'Always on holiday', nana: 'Knitted by Nana herself', sundown: 'The home team', hog: 'Never passes. Very blassic', hommie: 'So slim you have to lie down', eight: 'You would not get it', drama: 'Looks thrifted. Was not' };
 
 // ---- tops --------------------------------------------------------------------------------------------------------
 // sl = sleeves (0 to 1), w = how wide, hem = how far down (smaller is longer), neck, mat, art = pictures (front, back), as = their size
@@ -73,6 +73,21 @@ export const TOPS = {
   argyle: { n: 'Argyle vest', b: 'nana', p: 380, sl: 0.94, w: 1.07, two: 2, neck: 'v', rib: 1, mat: 'argyle' },
   work: { n: 'Work jacket', b: 'curbrat', p: 400, sl: 0.95, w: 1.14, neck: 'shirt', zip: 1, chest: 2, band: 1, hem: 0.03, art: ['', 'ratword'], as: [0.05, 0.09] },
   moto: { n: 'Leather jacket', b: 'nitebus', p: 900, sl: 0.95, w: 1.09, neck: 'moto', mat: 'leather', zip: 2, band: 1, hem: 0.05, shine: 0.55 },
+  // ballhog: looks normal, but the people who know, know
+  hogtee: { n: 'Hogball tee', b: 'hog', p: 220, sl: 0.5, w: 1.1, mono: 1, art: ['hogtee', ''], as: [0.158, 0.05], at: [0, -0.016] },
+  blassic: { n: 'Blassic tee', b: 'hog', p: 200, sl: 0.5, w: 1.1, mono: 1, wash: 2, art: ['blassic', 'hogback'], as: [0.14, 0.125], at: [0, 0.006] },
+  hoghood: { n: 'No pass hoodie', b: 'hog', p: 420, sl: 0.96, w: 1.16, mono: 1, hood: 1, rib: 1, pouch: 1, wash: 0.6, art: ['hogsmall', 'hogback'], as: [0.094, 0.112], at: [0, -0.012, -0.045] },
+  hogjersey: { n: 'Retro band jersey', b: 'hog', p: 360, sl: 0.54, w: 1.1, neck: 'v', trim: 1, mat: 'satin', pat: 16, art: ['hogband', 'hogten'], as: [0.15, 0.115], at: [0, -0.019, -0.008] },
+  hommiesweat: { n: 'University sweatshirt', b: 'hommie', p: 420, sl: 0.97, w: 1.04, rib: 1, mono: 1, wash: 0.7, art: ['hommie', ''], as: [0.142, 0.05], at: [0, -0.002] },
+  grunge: { n: 'Grunge flannel', b: 'hommie', p: 460, sl: 0.97, w: 1.05, neck: 'shirt', open: 1, chest: 2, pat: 2, buttons: 5 },
+  teddy: { n: 'Teddy jacket', b: 'hommie', p: 780, sl: 0.95, w: 1.05, rib: 1, two: 1, neck: 'band', snaps: 1, mat: 'fuzz', art: ['', 'hommiestar'], as: [0.05, 0.1] },
+  slimmoto: { n: 'Skinny biker jacket', b: 'hommie', p: 900, sl: 0.97, w: 1.0, neck: 'moto', mat: 'leather', zip: 2, band: 1, hem: 0.06, shine: 0.7 },
+  moptop: { n: 'Striped portrait long sleeve', b: 'eight', p: 380, sl: 0.97, w: 1.06, pat: 1, art: ['moptop', ''], as: [0.14, 0.05], at: [0, -0.016] },
+  deepv: { n: 'Deep V tee', b: 'eight', p: 260, sl: 0.47, w: 1.04, mono: 1, neck: 'vee', deep: 1, wash: 1, art: ['', 'eight'], as: [0.05, 0.1], at: [0, 0, 0.03] },
+  skullzip: { n: 'Last tour zip hoodie', b: 'eight', p: 520, sl: 0.97, w: 1.1, mono: 1, hood: 1, rib: 1, zip: 1, wash: 2, art: ['', 'eightskull'], as: [0.05, 0.122], at: [0, 0, -0.02] },
+  grungecardi: { n: 'Unplugged cardigan', b: 'eight', p: 560, sl: 0.98, w: 1.14, neck: 'vee', rib: 1, mat: 'fuzz', open: 1, buttons: 4 },
+  collage: { n: 'Torn poster tee', b: 'drama', p: 300, sl: 0.5, w: 1.1, mono: 1, art: ['collage', 'drama'], as: [0.14, 0.115], at: [0, -0.018, 0.0] },
+  dramahood: { n: 'Cry skate repeat hoodie', b: 'drama', p: 440, sl: 0.97, w: 1.14, mono: 1, hood: 1, rib: 1, pouch: 1, art: ['drama', 'dramaback'], as: [0.104, 0.112], at: [0, -0.034, -0.045] },
 };
 // Half width and half depth of the body, from the hips (0) to the neck (1)
 const TORSO = [[0.14, 0.144, 0.118], [0.3, 0.142, 0.114], [0.46, 0.144, 0.112], [0.6, 0.15, 0.111], [0.72, 0.156, 0.108], [0.81, 0.159, 0.101], [0.88, 0.15, 0.091], [0.935, 0.12, 0.08], [0.98, 0.085, 0.069], [1.015, 0.064, 0.06]];
@@ -96,7 +111,7 @@ function neck(b, T, w, pal2) {
   if (N === 'band') loop([[0.054, 0.0], [0.06, 0.026], [0.068, 0.031], [0.079, 0.022], [0.087, -0.01], [0.086, -0.024]], C.top2, F.knit, 0.006);
   if (N === 'stand') loop([[0.054, 0.0], [0.063, 0.043], [0.069, 0.047], [0.076, 0.042], [0.083, 0.008], [0.09, -0.022]], C.top, F.cloth, 0.004);
   if (N === 'puff') { const p = T.two ? C.top2 : C.top; loop([[0.056, 0.0], [0.062, 0.04], [0.074, 0.05], [0.09, 0.043], [0.096, 0.026], [0.09, 0.012], [0.101, 0.002], [0.108, -0.016], [0.1, -0.034]], p, F.puff, 0); }
-  if (N === 'v' || N === 'vee') { const d = N === 'vee' ? 0.17 : 0.062, t = 0.0105; for (const s of [-1, 1]) b.rope(CHEST, [[0, 0.017, -0.066], [s * 0.045, 0.016, -0.05], [s * 0.071, 0.008, -0.002], [s * 0.056, -0.012, 0.055], [s * 0.026, -0.012 - d * 0.6, 0.083 * w + d * 0.12], [0, -0.016 - d, 0.095 * w + d * 0.08]], t, C.top2, { n: 18, seg: 7, flat: 0.55, flag: F.knit, mid: [0, -0.05, 0] }); }
+  if (N === 'v' || N === 'vee') { const d = N === 'vee' ? 0.17 : 0.062, t = 0.0105; for (const s of [-1, 1]) b.rope(CHEST, [[0, 0.017, -0.066], [s * 0.045, 0.016, -0.05], [s * 0.071, 0.008, -0.002], [s * 0.056, -0.012, 0.055], [s * 0.026, -0.012 - d * 0.6, 0.083 * w + d * 0.12], [0, -0.016 - d, 0.095 * w + d * 0.08]], t, T.mono ? C.top : C.top2, { n: 18, seg: 7, flat: 0.55, flag: T.deep ? F.cloth : F.knit, mid: [0, -0.05, 0] }); }
   if (N === 'shirt' || N === 'polo' || N === 'camp' || N === 'moto') {
     const p = T.white ? C.white : N === 'polo' && T.trim ? C.top2 : C.top, wide = N === 'camp' ? 1.25 : N === 'moto' ? 1.3 : 1, fl = N === 'polo' && T.mat !== 'knit' ? F.cloth : T.mat === 'knit' ? F.knit : F.cloth;
     b.grid(CHEST, 26, 8, (u, v) => { const a = (u - 0.5) * 2 * 2.72 + PI, q = Math.abs(u - 0.5) * 2, k = v < 0.4 ? v / 0.4 : 1, m = v > 0.4 ? (v - 0.4) / 0.6 : 0, tip = q ** 5, r = 0.057 + 0.011 * k + m * (0.032 + 0.022 * tip) * wide, y = -0.002 + 0.034 * k * (1 - tip * 0.35) - m * (0.034 + 0.034 * tip * wide); return [Math.sin(a) * r * (1 + 0.1 * m), y - q * q * 0.012, Math.cos(a) * r * 0.95 + 0.002 + m * tip * 0.016]; }, { pal: p, flag: fl, shine: T.shine || 0, both: true, out: [0, -0.02, 0] });
@@ -150,6 +165,7 @@ export function sewTop(b, T, o) {
     on(FRONT - 0.6, FRONT + 0.6, 0.26, 0.7, C.pants, { lift: 0.0085, nu: 12, nv: 8, flag: F.denim, shape: (a, v) => 1 - 0.14 * v }); on(FRONT - 0.32, FRONT + 0.32, 0.44, 0.61, C.pants, { lift: 0.0125, nu: 6, flag: F.denim }); on(BACK - 0.5, BACK + 0.5, 0.26, 0.5, C.pants, { lift: 0.0085, nu: 10, nv: 6, flag: F.denim, shape: (a, v) => 1 - 0.35 * v });
     for (const s of [-1, 1]) { on(FRONT + s * 0.46 - 0.095, FRONT + s * 0.46 + 0.095, 0.64, 0.99, C.pants, { lift: 0.0115, nu: 3, nv: 10, flag: F.denim }); on(FRONT + s * 0.46 - 0.075, FRONT + s * 0.46 + 0.075, 0.635, 0.675, C.gold, { lift: 0.0165, nu: 2, nv: 2, flag: 0, shine: 0.8 }); b.grid(BODY, 3, 12, (u, v) => { const t = lerp(0.42, 0.99, v); return b.skin(BODY, BACK - s * lerp(0.16, 0.46, v) + (u - 0.5) * 0.19, t, u > 0.1 && u < 0.9 ? 0.0115 : 0.003); }, { pal: C.pants, flag: F.denim, len: 0.47, out: [0, 0, 0.7] }); }
   }
+  if (T.deep) on(FRONT - 0.74, FRONT + 0.74, 0.605, 1.012, C.skin, { lift: 0.0035, nu: 12, nv: 12, flag: 0, shape: (a, v) => 0.03 + 0.6 * v + 0.12 * v ** 6 });
   neck(b, T, w, two);
   // arms and hands
   const q = 1 + (w - 1) * 0.75, cut = T.two ? C.top2 : C.top; for (const i of [0, 1]) {
@@ -179,6 +195,12 @@ export const PANTS = {
   linen: { n: 'Linen pants', b: 'costa', p: 260, w: 1.16, l: 1, hem: 1.12, wash: 0.3 },
   plaid: { n: 'Flannel pajama pants', b: 'nana', p: 240, w: 1.1, l: 1, mat: 'plaid', stack: 1 },
   leather: { n: 'Leather pants', b: 'nitebus', p: 640, w: 0.94, l: 1, mat: 'leather', stack: 1 },
+  // ballhog. slim = tight down to the shoe. sewn = patches, word = a word down one leg
+  mudslim: { n: 'Slim mud wash jeans', b: 'hommie', p: 560, w: 0.68, l: 1, stack: 1, slim: 1, hem: 0.92, mat: 'denim', wash: 1 },
+  waxed: { n: 'Waxed skinny jeans', b: 'hommie', p: 620, w: 0.64, l: 1, stack: 1, slim: 1, hem: 0.96, mat: 'leather' },
+  patched: { n: 'Hand patched jeans', b: 'eight', p: 680, w: 0.92, l: 1, stack: 1, hem: 1.02, mat: 'denim', wash: 1, sewn: 1 },
+  wordleg: { n: 'Word down the leg jeans', b: 'drama', p: 480, w: 0.76, l: 1, stack: 1, slim: 1, hem: 0.92, mat: 'denim', wash: 1, word: 'dramaleg' },
+  blown: { n: 'Blown out jeans', b: 'hog', p: 400, w: 0.78, l: 1, stack: 1, slim: 1, hem: 0.92, mat: 'denim', wash: 1, rip: 1 },
 };
 const PMAT = { cotton: 0, denim: 1, cord: 2, nylon: 3, plaid: 4, camo: 5, leather: 6, resort: 7, otter: 8, paint: 9 };
 export const legsOf = (o) => PANTS[o.pants] || PANTS.baggy;
@@ -197,6 +219,8 @@ export function sewPants(b, P, T, S = {}) {
     if (P.pocket) { on(out - 0.5, out + 0.5, 0.34, 0.53, C.pants, { lift: 0.0165, nu: 8, nv: 6 }); on(out - 0.54, out + 0.54, 0.325, 0.385, C.pants, { lift: 0.021, nu: 8, nv: 3 }); for (const s of [-0.34, 0.34]) on(out + s - 0.05, out + s + 0.05, 0.362, 0.376, C.dark, { lift: 0.0235, nu: 2, nv: 2, flag: 0, shine: 0.5 }); }
     if (P.straps) { for (const t of [0.31, 0.6]) b.limb(L, [[t, 0.085 * k], [t + 0.002, 0.0985 * k + 0.002], [t + 0.02, 0.0985 * k + 0.002], [t + 0.022, 0.085 * k]], C.dark, { len: 0.53, seg: 22, over: true }); on(out + sg * 0.55 - 0.05, out + sg * 0.55 + 0.05, 0.6, 0.86, C.pants2, { lift: 0.009, nu: 2, nv: 6, flag: 0 }); on(PI / 2 - 0.13, PI / 2 + 0.13, 0.303, 0.34, C.steel, { lift: 0.0115, nu: 2, nv: 2, flag: 0, shine: 0.7 }); }
     if (P.knee) { on(PI / 2 - 0.92, PI / 2 + 0.92, 0.33, 0.72, C.pants2, { lift: 0.0042, nu: 12, nv: 10 }); if (i === 0) on(out - 0.1, out + 0.06, 0.24, 0.42, C.pants2, { lift: 0.012, nu: 2, nv: 4 }); }
+    // little pieces of other jeans, sewn on by hand
+    if (P.sewn) for (const [w, t, dw, dt, pal] of i ? [[1.25, 0.44, 0.62, 0.085, C.pants2], [2.0, 0.24, 0.4, 0.05, C.dark], [0.6, 0.72, 0.45, 0.055, C.pants2]] : [[1.75, 0.5, 0.6, 0.07, C.dark], [1.1, 0.3, 0.5, 0.06, C.pants2], [2.1, 0.7, 0.42, 0.06, C.pants2]]) on(w - dw, w + dw, t - dt, t + dt, pal, { lift: 0.0045, nu: 8, nv: 5 });
     if (P.snaps) for (let n = 0; n < 7; n++) on(out - 0.035, out + 0.035, 0.14 + n * 0.122, 0.151 + n * 0.122, C.steel, { lift: 0.0065, nu: 2, nv: 2, flag: 0, shine: 0.7 });
   }
   void T;
@@ -224,6 +248,12 @@ export const SHOES = {
   boots: { n: 'Rain boots', b: 'nitebus', p: 480, top: 0.074, so: 0.044, fat: 1.1, run: 1, two: 1 },
   glow: { n: 'Night riders', b: 'nitebus', p: 640, fat: 1.12, so: 0.046, glow: 1, two: 1, stripe: 2 },
   loafer: { n: 'Riviera loafers', b: 'costa', p: 300, loafer: 1, so: 0.022, shine: 0.45 },
+  // ballhog. wing = wings at the heels, loose = laces that nobody ever tied, strap = a strap with a ring
+  hogs: { n: 'Ball hogs', b: 'hog', p: 480, fat: 1.2, so: 0.038, two: 1, stripe: 1, puffy: 0.55, laces: 'fat', run: 1 },
+  winged: { n: 'Winged highs', b: 'drama', p: 620, top: 0.06, so: 0.03, fat: 1.06, stripe: 2, wing: 1, puffy: 0.3 },
+  eighty: { n: 'Beat up 85s', b: 'eight', p: 540, top: 0.058, so: 0.03, fat: 1.05, two: 1, stripe: 2, puffy: 0.2 },
+  loose: { n: 'Loose lace canvas', b: 'eight', p: 420, top: 0.06, so: 0.034, toe: 1, line: 1, loose: 1, laces: 'fat' },
+  harness: { n: 'Harness boots', b: 'hommie', p: 760, top: 0.1, so: 0.022, heel: 1, strap: 1, shine: 0.45 },
 };
 export function sewShoes(b, S, P, pantsHide) {
   for (const i of [0, 1]) {
@@ -252,12 +282,16 @@ export function sewShoes(b, S, P, pantsHide) {
     if (S.wave) for (const q of [-1, 1]) { const P0 = [[-0.62, 0.3], [-0.3, 0.62], [0.06, 0.34], [0.42, 0.58], [0.8, 0.42], [1.02, 0.5]].map(([d, v]) => { const p = U(q > 0 ? d : PI - d, v); return [p[0] + q * 0.0012, p[1], p[2]]; }); b.rope(B, P0, (k) => 0.0105 * (1 - 0.72 * k), C.shoe2, { n: 26, seg: 6, flat: 0.45, mid: [0, -0.02, 0.02], shine: sh }); }
     if (S.heel) b.put(cyl(0.026, 0.03, 0.02, 16), B, C.sole, { at: [0, y0 + 0.0102, zc - L0 + 0.034] });
     if (S.split) { for (let r = 0; r < 4; r++) { const p = U(PI, 0.5 + r * 0.14), q = U(0, 0.5 + r * 0.14), h = i ? q : p; b.put(rbox(0.003, 0.004, 0.013, 0.001), B, C.steel, { at: [h[0] + Math.sign(h[0]) * 0.002, h[1], h[2]], shine: 0.7 }); } }
-    if (S.sock || S.split) continue;
+    if (S.strap) { b.rope(B, [0.1, 0.6, 1.1, PI / 2, 2.04, 2.54, 3.04].map((a) => U(a, 0.5)), 0.0095, C.shoe2, { n: 18, seg: 6, flat: 0.45, mid: [0, -0.02, 0], shine: sh }); b.rope(B, [U(-0.05, 0.5), U(-0.7, 0.42), U(-PI / 2, 0.4), U(PI + 0.7, 0.42), U(PI + 0.05, 0.5)], 0.0095, C.shoe2, { n: 14, seg: 6, flat: 0.45, mid: [0, -0.02, 0], shine: sh }); const r = U(i ? PI : 0, 0.5); b.put(ring(0.0125, 0.0032, 18), B, C.steel, { at: [r[0] + Math.sign(r[0]) * 0.007, r[1], r[2]], r: [0, PI / 2, 0], shine: 0.9 }); }
+    // two soft wings, growing out of the heel
+    if (S.wing) for (const q of [-1, 1]) for (let r = 0; r < 4; r++) { const k = 1 - r * 0.17, x = q * W0 * 0.92, y = base + 0.05 - r * 0.0135, z = zc - L0 * 0.42; b.rope(B, [[x, y, z], [x + q * 0.026 * k, y + 0.016 * k, z - 0.038 * k], [x + q * 0.042 * k, y + 0.03 * k, z - 0.094 * k]], (s) => 0.0125 * (0.75 + 0.45 * Math.sin(s * PI)) * (s > 0.75 ? Math.sqrt(Math.max(0, 1 - ((s - 0.75) / 0.255) ** 2)) : 1), C.shoe2, { n: 9, seg: 7, flat: 0.4, mid: [x - q * 0.05, y, z] }); }
+    if (S.sock || S.split || S.strap) continue;
     if (S.stripe === 1) for (const q of [-1, 1]) for (const d of [-0.16, 0.16]) { const a0 = q > 0 ? d - 0.05 : PI - d + 0.05, P0 = [0.12, 0.35, 0.6].map((v, h) => { const p = U(a0 + (q > 0 ? 1 : -1) * h * 0.13, v); return [p[0] + q * 0.0008, p[1], p[2]]; }); b.rope(B, P0, 0.0052, C.shoe2, { n: 6, seg: 6, flat: 0.5, mid: [0, -0.02, 0.02] }); }
     if (S.loafer) { b.rope(B, [U(0.75, 0.55), U(PI / 2, 0.6), U(PI - 0.75, 0.55)], 0.0085, C.shoe, { n: 8, seg: 6, flat: 0.5, shine: sh }); const p = U(PI / 2, 0.6); b.put(rbox(0.026, 0.006, 0.01, 0.0025), B, C.shoe2, { at: [p[0], p[1] + 0.007, p[2] + 0.002], r: [0.5, 0, 0], shine: 0.9 }); continue; }
     if (S.clog) { for (let r = 0; r < 2; r++) for (let q = -1; q <= 1; q++) { const p = U(PI / 2 + q * 0.42, 0.42 + r * 0.17); b.put(ball(1, 8, 6), B, C.dark, { at: [p[0], p[1] + 0.001, p[2]], s: [0.0055, 0.0025, 0.0055], r: [0.5, 0, 0] }); } b.rope(B, [U(0.35, 0.86), [0.05 * fat, topY + 0.004, -0.06], [0, topY - 0.012, -0.1 * (0.5 + fat / 2)], [-0.05 * fat, topY + 0.004, -0.06], U(PI - 0.35, 0.86)], 0.0095, C.shoe, { n: 16, seg: 7, flat: 0.5 }); continue; }
     if (S.slip) continue;
-    const p1 = U(PI / 2, 1), p0 = U(PI / 2, 0.66); b.rope(B, [[p0[0], p0[1] + 0.001, p0[2]], [p1[0], p1[1] + 0.001, p1[2] + 0.004], [p1[0], p1[1] + 0.024, p1[2] + 0.011]], (s) => 0.019 * (s > 0.85 ? 0.86 : 1), S.two ? C.shoe : C.shoe, { n: 8, seg: 8, flat: 0.32, shine: sh }); const rows = S.top && !pantsHide ? 5 : 3, lw = S.laces === 'fat' ? 0.0072 : 0.0046; for (let r = 0; r < rows; r++) { const v = 0.44 + (r / (rows - 1)) * 0.46, d = 0.3 + 0.25 * v; b.rope(B, [-1, -0.4, 0.4, 1].map((q) => { const p = U(PI / 2 - q * d, v), z = 0.0035 + 0.0045 * (1 - q * q); return [p[0], p[1] + z, p[2] + z * 0.7]; }), lw, C.white, { n: 6, seg: 5, flat: 0.7, mid: [0, -0.05, 0] }); }
+    const p1 = U(PI / 2, 1), p0 = U(PI / 2, 0.66); b.rope(B, [[p0[0], p0[1] + 0.001, p0[2]], [p1[0], p1[1] + 0.001, p1[2] + 0.004], [p1[0], p1[1] + 0.024, p1[2] + 0.011]], (s) => 0.019 * (s > 0.85 ? 0.86 : 1), S.two ? C.shoe : C.shoe, { n: 8, seg: 8, flat: 0.32, shine: sh }); const rows = S.top && !pantsHide ? 5 : 3, lw = S.laces === 'fat' ? 0.0072 : 0.0046; for (let r = 0; r < rows; r++) { const v = 0.44 + (r / (rows - 1)) * 0.46, d = 0.3 + 0.25 * v; b.rope(B, [-1, -0.4, 0.4, 1].map((q) => { const p = U(PI / 2 - q * d * (S.loose ? 1.25 : 1), v), z = (0.0035 + 0.0045 * (1 - q * q)) * (S.loose ? 1.7 + 0.5 * Math.sin(r * 2.4 + q * 2) : 1); return [p[0], p[1] + z, p[2] + z * 0.7]; }), lw, C.white, { n: 6, seg: 5, flat: 0.7, mid: [0, -0.05, 0] }); }
+    if (S.loose) for (const q of [-1, 1]) b.rope(B, [U(PI / 2 - q * 0.42, 0.9), [q * 0.052, topY - 0.004, 0.05], [q * 0.074, base + 0.026, 0.066], [q * 0.07, base + 0.004, 0.098]], 0.0046, C.white, { n: 12, seg: 5, flat: 0.8, mid: [0, -0.05, 0] });
   }
 }
 
@@ -276,6 +310,8 @@ export const EXTRAS = {
   crisps: { n: 'Chip bag clutch', b: 'val', p: 700, f: (b) => { const H = HANDS[1], c = [-0.012, -0.135, 0.012]; b.grid(H, 26, 16, (u, v) => { const a = u * TAU, e = 1 - Math.abs(v * 2 - 1) ** 1.7, w = 0.07 - 0.008 * e + 0.0025 * Math.sin(v * 40), x = Math.cos(a), z = Math.sin(a); return [c[0] + z * 0.04 * e, c[1] + (0.5 - v) * 0.2 + (v < 0.02 || v > 0.98 ? 0.002 * Math.sin(a * 20) : 0), c[2] + x * w]; }, { wrap: true, pal: C.extra, shine: 0.75, zone: (i, j) => (j === 0 || j === 15 ? C.steel : j > 9 && j < 13 ? C.white : C.extra), out: c }); for (const q of [-1, 1]) b.put(ball(1, 12, 9), H, C.gold, { at: [c[0] + q * 0.03, c[1] + 0.028, c[2]], s: [0.006, 0.026, 0.032] }); } },
   pearls: { n: 'Beads', b: 'costa', p: 200, f: (b) => pearl(b, 24, 0.0115, 0.093, C.extra, 0.5) },
   sling: { n: 'Side bag', b: 'nitebus', p: 260, f: (b, T) => { const u = T.puff ? 0.016 : 0.008; b.grid(BODY, 3, 40, (p, v) => { const a = v * TAU, t = 0.52 - 0.33 * Math.cos(a - FRONT + 0.55); return b.skin(BODY, a, t + (p - 0.5) * 0.045, p > 0.1 && p < 0.9 ? u : u - 0.006); }, { pal: C.extra, len: 0.47, out: [0, 0, 0.5] }); const q = b.skin(BODY, FRONT - 0.35, 0.47, 0.012 + u); b.put(rbox(0.13, 0.082, 0.05, 0.02), CHEST, C.extra, { at: [q[0], (q[2] - 1) * 0.47, -q[1]], r: [0, -0.33, 0.18] }); b.put(rbox(0.1, 0.007, 0.052, 0.003), CHEST, C.steel, { at: [q[0], (q[2] - 1) * 0.47 + 0.018, -q[1] + 0.001], r: [0, -0.33, 0.18], shine: 0.6 }); } },
+  skinny: { n: 'Skinny silk scarf', b: 'hommie', p: 260, f: (b) => { b.grid(CHEST, 28, 8, (u, v) => { const a = u * TAU, w = v * TAU, k = 0.0125 + 0.002 * Math.sin(a * 5 + 1); return [Math.sin(a) * (0.079 + Math.cos(w) * k), 0.008 + Math.sin(w) * k * 1.3 - 0.012 * Math.max(0, Math.cos(a)), Math.cos(a) * (0.078 + Math.cos(w) * k) + 0.006]; }, { wrap: true, pal: C.extra, flag: F.dots }); b.put(ball(0.019, 12, 9), CHEST, C.extra, { at: [0.012, -0.018, 0.094], s: [1, 1.1, 0.8], flag: F.dots }); tailOf(b, 0.03, -0.02, 0.36, 0.034, 0, F.dots); tailOf(b, -0.012, -0.02, 0.29, 0.034, 0, F.dots); } },
+  chains: { n: 'Too many chains', b: 'eight', p: 420, f: (b, T) => { const d = T.puff ? 0.03 : 0.006; for (const [n, r, l, w] of [[40, 0.0052, 0.06, 0.082], [54, 0.0044, 0.115, 0.09], [66, 0.006, 0.175, 0.1]]) { const at = (a) => { const f = (1 + Math.cos(a)) / 2; return [Math.sin(a) * w * (1 - 0.18 * f * f), 0.004 - l * f * f, Math.cos(a) * 0.082 + 0.01 + d + 0.034 * f * f + l * 0.06 * f]; }; for (let i = 0; i < n; i++) b.put(ball(r, 7, 5), CHEST, C.extra, { at: at((i / n) * TAU), shine: 0.95 }); const e = at(0); if (l > 0.1) { b.put(ring(0.0105, 0.0036, 18), CHEST, C.extra, { at: [e[0], e[1] - 0.014, e[2] + 0.003], shine: 0.95 }); if (l > 0.15) b.put(ring(0.0132, 0.0042, 20), CHEST, C.extra, { at: [e[0], e[1] - 0.0375, e[2] + 0.003], shine: 0.95 }); } } } },
   wallet: { n: 'Wallet chain', b: 'curbrat', p: 160, f: (b) => { for (const [d, n] of [[0.1, 15], [0.065, 12]]) for (let i = 0; i <= n; i++) { const k = i / n, a = lerp(0.55, -0.95, k); b.put(ball(0.0062, 8, 6), HIPS, C.extra, { at: [Math.cos(a) * 0.165, -0.065 - d * Math.sin(k * PI), Math.sin(a) * 0.142], shine: 0.9 }); } } },
   bear: { n: 'Bear backpack', b: 'nana', p: 640, f: (b, T) => { const z = -0.17 - (T.puff ? 0.03 : T.hood === 1 ? 0.02 : 0.004), P = (at, s, pal = C.extra, flag = F.fuzz) => b.put(ball(1, 18, 13), CHEST, pal, { at: [at[0], at[1], at[2] + z], s, flag }); P([0, -0.22, 0], [0.088, 0.095, 0.066]); P([0, -0.085, -0.006], [0.078, 0.07, 0.064]); for (const s of [-1, 1]) { P([s * 0.058, -0.028, -0.004], [0.028, 0.028, 0.017]); P([s * 0.09, -0.185, -0.012], [0.03, 0.052, 0.03]); P([s * 0.058, -0.302, -0.022], [0.036, 0.03, 0.042]); b.put(ball(0.008, 9, 7), CHEST, C.dark, { at: [s * 0.028, -0.074, z - 0.068], shine: 0.8 }); } P([0, -0.1, -0.058], [0.032, 0.025, 0.02], C.white); b.put(ball(1, 9, 7), CHEST, C.dark, { at: [0, -0.09, z - 0.077], s: [0.01, 0.007, 0.006], shine: 0.6 }); straps(b, C.extra, T.puff ? 0.013 : 0.007); } },
 };
