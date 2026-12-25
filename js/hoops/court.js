@@ -1,7 +1,7 @@
 // The courts, two on every map, and the referee: who is in line, who has the ball, what counts.
 // The referee runs on the server for the big session, in the host's browser for a party, and in your own when you are alone.
 // Nothing in here draws anything.
-import { Flight, BALL, RIM, HOOP, LEN, WIDE, flip, turn } from './ball.js';
+import { Flight, toss, spinBack, BALL, RIM, HOOP, LEN, WIDE, flip, turn } from './ball.js';
 
 // Four courts, and each one looks like the place it is in. o = the middle of the line under the first hoop, d = which way the court goes from there [x, z]
 // style: js/world/court.js knows how to build it. cage: there is a fence, and the ball bounces off it
@@ -35,6 +35,13 @@ export class Court {
   // ---- the ball
   // A new flight. by = who threw it
   put(t, p, v, w = [0, 0, 0], o = {}) { this.b = { n: ++this.n, o: 0, t: Math.round(t), p: r3(p), v: v.map((x) => Math.round(x * 1e4) / 1e4), w: w.map((x) => Math.round(x * 100) / 100), by: o.by || 0, k: o.k || '', to: o.to || 0, two: o.two ? 1 : 0, g: o.g || 0, c: this.cage }; this.F = new Flight(this.b); this.idle = 0; this.due = true; }
+  // The ball never jumps to another place: somebody throws it back in, to the middle of the closer half
+  home(t, p) { const s = p[2] > LEN / 2 ? flip(SPOT) : SPOT, a = [p[0], Math.max(p[1], BALL), p[2]]; let best = null, far = 1e9; this.lost = 0;
+    // a few ways to throw it, with more or less spin. The one that comes to lie closest to the middle wins
+    for (const k of [0.45, 0.65, 0.85]) for (const deg of [50, 60]) for (const hz of [3, 7]) { const v = toss(a, [a[0] + (s[0] - a[0]) * k, BALL, a[2] + (s[2] - a[2]) * k], deg); if (!v) continue; const w = spinBack(v, hz), F = new Flight({ p: a, v, w, c: this.cage }).to(7), d = Math.hypot(F.p[0] - s[0], F.p[2] - s[2]); if (d < far) { far = d; best = { v, w }; } }
+    this.put(t, a, best ? best.v : [0, 0.5, 0], best ? best.w : [0, 0, 0], { k: 'back' }); }
+  // Where the one with the ball was last seen
+  get held() { const h = this.hp && this.hp[0] === this.b.o ? this.hp[1] : null; return h ? [h[0], Math.max(0, h[1]) + 0.6, h[2]] : SPOT; }
   give(id, t) { const g = this.g; this.b = { n: ++this.n, o: id, t: Math.round(t), p: SPOT, v: [0, 0, 0], w: [0, 0, 0], by: id, k: '', to: 0, two: 0, g: 0, c: this.cage }; this.F = null; this.due = true; if (!g) return; const T = this.team(id); if (T !== g.ps) { g.ps = T; g.cl = g.full ? 1 : 0; g.sc = t + this.clock; this.say('turn', id); } else if (this.shotBy === T) g.sc = t + this.clock; this.shotBy = -1; }
   get clock() { return this.g && this.g.full ? RULE.long : RULE.clock; }
   // Which hoop is it about right now? The one that the team with the ball wants to score on
@@ -91,7 +98,7 @@ export class Court {
   join(id, m, t) { if (this.g && this.team(id) >= 0 && this.g.ph !== 'over') return; const e = this.q.find((x) => x.id === id); if (this.stay && this.stay.ids.includes(id)) { if (this.stay.m === m) return; this.stay = null; } if (e) { if (e.m === m) return; e.m = m; e.t = t; } else if (this.q.length < 24) this.q.push({ id, m, t }); this.due = true; }
   leave(id, t = 0) {
     const n = this.q.length; this.q = this.q.filter((x) => x.id !== id); if (n !== this.q.length) this.due = true; if (this.stay && this.stay.ids.includes(id)) { this.stay = null; this.due = true; } this.seen.delete(id); this.reach.delete(id); this.trk.delete(id); this.shook.delete(id);
-    const g = this.g, T = this.team(id); if (g && T >= 0) { if (g.ph !== 'over') this.end(1 - T, t, 1); g.gone = (g.gone || []).concat(id); } if (this.b.o === id) this.put(t, SPOT, [0, 0, 0]);
+    const g = this.g, T = this.team(id); if (g && T >= 0) { if (g.ph !== 'over') this.end(1 - T, t, 1); g.gone = (g.gone || []).concat(id); } if (this.b.o === id) this.put(t, this.held, [0, 0.5, 0]);
   }
   start(m, A, B, t) { this.q = this.q.filter((x) => !A.includes(x.id) && !B.includes(x.id)); this.stay = null; const full = this.all || m === 2; this.g = { m, full: full ? 1 : 0, end: full ? [0, 1] : [0, 0], T: [A, B], s: [0, 0], ph: 'count', e: t + RULE.count, k: 0, ps: 1, cl: 1, sc: 0, win: -1, t0: t, turn: [0, 0], quit: 0 }; for (const id of [...A, ...B]) this.seen.set(id, t); this.line(0, t); this.say('start', m); }
   // Everybody to their places, and this team gets the ball
@@ -104,14 +111,14 @@ export class Court {
   // ---- the rules
   goal(id, n, t) { const g = this.g, T = this.team(id); this.say('goal', id, n, this.F.rim || this.F.board ? 0 : 1, this.b.g); if (!g || T < 0) return; g.s[T] += n; if (g.s[T] >= RULE.to) { this.end(T, t, 0); return; } g.ph = 'score'; g.e = t + RULE.score; g.nx = 1 - T; }
   over(T, t, why) { const g = this.g; g.ph = 'dead'; g.e = t + RULE.dead; g.nx = T; this.say('out', T, why); }
-  end(T, t, quit) { const g = this.g; g.ph = 'over'; g.e = t + (quit ? 4200 : RULE.over); g.win = T; g.quit = quit ? 1 : 0; g.long = Math.round((t - g.t0) / 1000); this.say('over', T); if (this.b.o) this.put(t, SPOT, [0, 0, 0]); }
+  end(T, t, quit) { const g = this.g; g.ph = 'over'; g.e = t + (quit ? 4200 : RULE.over); g.win = T; g.quit = quit ? 1 : 0; g.long = Math.round((t - g.t0) / 1000); this.say('over', T); if (this.b.o) this.put(t, this.held, [0, 0.5, 0]); }
   tick(t, at) {
-    this.at = at; const g = this.g, b = this.b; for (const x of [...this.q]) if (!at(x.id)) this.leave(x.id, t); if (this.stay && this.stay.ids.some((id) => !at(id))) { this.stay = null; this.due = true; }
+    this.at = at; const g = this.g; if (this.b.o) { const o = at(this.b.o); if (o && onC(o.q, 4)) this.hp = [this.b.o, o.q.slice()]; } for (const x of [...this.q]) if (!at(x.id)) this.leave(x.id, t); if (this.stay && this.stay.ids.some((id) => !at(id))) { this.stay = null; this.due = true; }
     if (g) for (const id of [...g.T[0], ...g.T[1]]) { if ((g.gone || []).includes(id)) continue; const q = at(id); if (!q) { this.leave(id, t); break; } }
-    if (!b.o) { const F = this.F, had = F.made; F.to((t - b.t) / 1000); if (F.made && !had && (b.k === 'shot' || b.k === 'block' || b.k === 'lob') && !(g && g.ph !== 'live')) { const T = this.team(b.by), W = !g ? -1 : g.full ? g.end.indexOf(F.end) : b.k === 'block' ? 1 - T : T; if (g && W !== T) this.goal(g.T[W][0], 1, t); else this.goal(b.by, b.k !== 'block' && b.two ? 2 : 1, t); } }
+    const b = this.b; if (!b.o) { const F = this.F, had = F.made; F.to((t - b.t) / 1000); if (F.made && !had && (b.k === 'shot' || b.k === 'block' || b.k === 'lob') && !(g && g.ph !== 'live')) { const T = this.team(b.by), W = !g ? -1 : g.full ? g.end.indexOf(F.end) : b.k === 'block' ? 1 - T : T; if (g && W !== T) this.goal(g.T[W][0], 1, t); else this.goal(b.by, b.k !== 'block' && b.two ? 2 : 1, t); } }
     if (!g) {
       // nobody plays: a ball that ran away comes back
-      if (b.o) { const o = at(b.o); if (!o || !o.foot || !onC(o.q, 4)) this.put(t, SPOT, [0, 0, 0]); } else { const F = this.F; if (!onC(F.p, 2.5) || (F.rest && !onC(F.p, 0.3))) { this.lost = this.lost || t; if (t - this.lost > 1800) { this.lost = 0; this.put(t, SPOT, [0, 0, 0]); } } else this.lost = 0; }
+      if (b.o) { const o = at(b.o); if (!o || !o.foot || !onC(o.q, 4)) this.put(t, this.held, [0, 0.5, 0]); } else { const F = this.F; const out = !onC(F.p, 2.5); if (b.k === 'back' && F.t < 4 && !F.rest) this.lost = 0; /* on its way back in */ else if (out || (F.rest && !onC(F.p, 0.3))) { this.lost = this.lost || t; if (t - this.lost > (out ? 900 : 5000)) this.home(t, F.p); } else this.lost = 0; }
       this.match(t); return;
     }
     if (g.ph === 'over') { if (t >= g.e) { this.stay = g.T[g.win].some((id) => !at(id) || (g.gone || []).includes(id)) ? null : { m: g.m, ids: g.T[g.win], t }; this.g = null; this.due = true; } return; }

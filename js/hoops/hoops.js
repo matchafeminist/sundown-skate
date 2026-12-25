@@ -39,7 +39,7 @@ export class Hoops {
     const v = this.V[m.c | 0], s = m.s; if (!v || !s || !s.b || !Array.isArray(s.q)) return; if (!this.local) { const o = performance.now() - m.t; this.off = this.off === null || Math.abs(o - this.off) > 4000 ? o : Math.min(this.off + 0.6, o); }
     const b = s.b, old = v.b, ok = (a) => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite); if (!ok(b.p) || !ok(b.v) || !ok(b.w)) return; v.q = s.q.slice(0, 30); v.y = s.y; const me = this.me;
     if (!old || b.n !== old.n) {
-      if (this.pred && this.pred.v === v) this.pred = null; const mine = old && old.guess && !b.o && b.by === me && Math.abs(b.t - old.t) < 800 && b.k === old.k; v.b = b; if (b.o) v.F = null; else if (!mine) { v.F = new Flight(b); v.heard = 0; v.lag = b.by && b.by !== me && b.by !== undefined && old && old.o === b.by ? this.late(b.by) : 0; } else b.t = old.t;
+      if (this.pred && this.pred.v === v) this.pred = null; const mine = old && old.guess && !b.o && b.by === me && Math.abs(b.t - old.t) < 800 && b.k === old.k; v.b = b; if (b.o) v.F = null; else if (!mine) { v.F = new Flight(b); v.heard = 0; v.lag = b.by && b.by !== me && old && old.o === b.by ? this.behind(b) : 0; } else b.t = old.t;
       if (old && old.o === me && b.o !== me && !old.guess && this.play && this.play.has) this.play.lose(); if (b.o === me) this.had = performance.now();
     }
     const g0 = v.g; v.g = s.g && Array.isArray(s.g.T) ? s.g : null; if (v.g && this.team(v, me) >= 0 && v.g.k !== v.k && v.g.ph !== 'over') { v.k = v.g.k; this.place(v, !g0); } if (!v.g) v.k = -1;
@@ -47,6 +47,8 @@ export class Hoops {
   }
   // A friend's body is shown a bit late, so the ball leaves their hand a bit late too, and catches up on the way
   late(id) { const T = this.party && this.party.T.get(id); return T ? clamp(T.delay, 0, 260) / 1000 : 0; }
+  // The news of a throw needs a moment to get here. The ball still starts at the hand, and catches up
+  behind(b) { const t = (this.now() - b.t) / 1000; return Math.max(this.late(b.by), t < 0.8 ? clamp(t, 0, 0.45) : 0); }
   team(v, id) { const g = v.g; return !g ? -1 : g.T[0].includes(id) ? 0 : g.T[1].includes(id) ? 1 : -1; }
   get game() { return this.V.find((v) => v.g && this.team(v, this.me) >= 0) || null; } // the game you are in
   get playing() { const v = this.game; return !!v && v.g.ph !== 'over'; }
@@ -119,11 +121,14 @@ export class Hoops {
     const G = this.g, me = this.me, sp = G.sk.p; if (G.sk.hoop) G.sk.hoop.hands = G.me.pose.ball; for (const v of this.V) {
       const b = v.b, dist = Math.hypot(v.mid[0] - sp[0], v.mid[2] - sp[2]); for (const n of v.nets) { n.update(dt); n.show(dist < 75); } if (!b) { v.ball.show(false); continue; } v.ball.show(dist < 90); let p = null, w = [0, 0, 0], src = '';
       const own = this.pred && this.pred.v === v ? me : b.o; if (own) { const f = G.friends.get(own), P = own === me ? G.me.pose : f && f.seen && !f.far ? f.rider.pose : null; p = P && P.ball; src = 'h' + own + (p ? '' : '?'); if (!p) { const q = own === me ? sp : f && f.seen ? f.ghost.p : null; p = q ? V.add(q, [0, 0.7, 0]) : HIDE; } const s = own === me ? G.sk : f && f.ghost; if (s && s.hoop && s.foot) { const f2 = s.hoop.ph - Math.floor(s.hoop.ph); w = V.mul([s.f[2], 0, -s.f[0]], s.foot.spd * 3 + (f2 > 0.5 ? 4 : 2)); if (own !== me && s.hoop.has) { const n = Math.floor(s.hoop.ph + 0.5); if (v.bn !== undefined && n !== v.bn && Math.abs(n - v.bn) < 3) G.snd.play('bounce', { x: p[0], y: p[1], z: p[2], k: 0.45, v: 0.7 }); v.bn = n; } } }
-      else if (v.F) { const t = (this.now() - b.t) / 1000; if (v.lag > 0) v.lag = Math.max(0, v.lag - dt * 0.35); v.F.to(Math.max(0, t - (v.lag || 0))); src = 'f' + b.n; p = outC(v.C, v.F.p); w = turnOut(v.C, v.F.w); this.sounds(v, p); if (b.g === 1 && !v.F.made && !v.F.rim && !v.F.floor && dt > 0) this.glow(p, dt); }
+      else if (v.F) { const t = (this.now() - b.t) / 1000; if (v.lag > 0) v.lag = Math.max(0, v.lag - dt * 0.45); v.F.to(Math.max(0, t - (v.lag || 0))); src = 'f' + b.n; p = outC(v.C, v.F.p); w = turnOut(v.C, v.F.w); this.sounds(v, p); if (b.g === 1 && !v.F.made && !v.F.rim && !v.F.floor && dt > 0) this.glow(p, dt); }
       // somebody else slams it: you hear and see it too
       for (const f of G.friends.values()) { const a = f.seen && !f.far && f.ghost.hoop ? f.ghost.hoop.act : ''; if (a === 'hang' && f.hact !== a) { const q = inC(v.C, f.ghost.p); if (onC(q, 0.5)) { this.boom(v, q[2] > SIZE.w ? 1 : 0, false); if (G.sk.hoop && V.dist(f.ghost.p, sp) < 6) G.cam.bump(0.35); f.hact = a; } } else if (a !== 'hang') f.hact = a; }
       // from hand to air and back without a jump
-      if (src !== v.src) { v.gap = v.src && V.dist(v.p, p) < 2.2 && !(src[0] === 'f' && b.k === 'shot' && b.by === me) ? V.sub(v.p, p) : [0, 0, 0]; v.src = src; } const k = Math.exp(-13 * dt); v.gap = V.mul(v.gap, k); v.p = V.add(p, v.gap); v.ball.set(v.p, w, dt);
+      // A long way? Then it is thrown there. It never just appears somewhere else
+      const far = V.dist(v.p, p), fresh = src !== v.src, seen = !!v.src && v.p[1] > -20 && p[1] > -20 && far < 60, shot = src[0] === 'f' && b.k === 'shot' && b.by === me && far < 1.2; v.src = src; if (fresh) { v.gap = [0, 0, 0]; v.arc = null; }
+      if (seen && !(fresh && shot) && !v.arc && (fresh ? far > 0.9 : far > 1.2 + 30 * dt)) v.arc = { a: v.p.slice(), t: 0, T: clamp(0.2 + far * 0.035, 0.25, 0.8), h: clamp(far * 0.12, 0.05, 2) }; else if (seen && fresh && !shot) v.gap = V.sub(v.p, p);
+      if (v.arc) { const A = v.arc; A.t += dt; const q = Math.min(1, A.t / A.T), e = q * q * (3 - 2 * q); v.p = V.add(V.lerp(A.a, p, e), [0, 4 * A.h * q * (1 - q), 0]); if (q >= 1) v.arc = null; } else { v.gap = V.mul(v.gap, Math.exp(-13 * dt)); v.p = V.add(p, v.gap); } v.ball.set(v.p, w, dt);
     }
   }
   // ---- the big moments
