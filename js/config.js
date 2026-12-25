@@ -1,7 +1,7 @@
 // Almost every number and word you might want to change lives here.
-export const VERSION = '1.13';
+export const VERSION = '1.13.1';
 // Make this one higher every time you put new files online. Pages that are still open see it and get the new files (js/fresh.js)
-export const BUILD = 9;
+export const BUILD = 10;
 export const MAX_PLAYERS = 8;   // in a party
 export const MAX_SESSION = 12;  // in one room of the big session
 // The address of your own server for the big session and parties, like 'wss://sundown-skate.YOUR-NAME.workers.dev'.
