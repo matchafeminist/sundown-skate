@@ -24,7 +24,7 @@ const QUIET = 12000, SHY = 10000, GRACE = 15000, FAR = 140;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), int = (v) => (Number.isFinite(v) ? Math.trunc(v) : 0), obj = (o) => o && typeof o === 'object' && !Array.isArray(o);
 const luck = () => crypto.getRandomValues(new Uint32Array(1))[0];
 // A look is a short list of short words and numbers. Everything else is thrown away. The browsers check again if the words mean something
-const plain = (o) => { const r = {}; let n = 0; if (obj(o)) for (const k of Object.keys(o)) { if (n >= 40) break; const v = o[k]; if (!/^[a-zA-Z][a-zA-Z0-9]{0,11}$/.test(k)) continue; if (typeof v === 'string' ? /^#?[a-zA-Z0-9]{0,16}$/.test(v) : Number.isFinite(v) && Math.abs(v) < 1000) { r[k] = v; n++; } } return r; };
+const plain = (o) => { const r = {}; let n = 0; if (obj(o)) for (const k of Object.keys(o)) { if (n >= 60) break; const v = o[k]; if (!/^[a-zA-Z][a-zA-Z0-9]{0,11}$/.test(k)) continue; if (typeof v === 'string' ? /^#?[a-zA-Z0-9]{0,16}$/.test(v) : Number.isFinite(v) && Math.abs(v) < 1000) { r[k] = v; n++; } } return r; };
 const card = (m, top = 0) => ({ name: tame(cleanName(m.name)), look: plain(m.look), board: plain(m.board), goofy: !!m.goofy, top });
 // Is this really the movement of a skater?
 const fine = (s) => Array.isArray(s) && s.length > 52 && s.length < 69 && s.every((v) => Number.isFinite(v) && Math.abs(v) < 1e5);
