@@ -250,7 +250,7 @@ export function sewShoes(b, S, P, pantsHide) {
     b.grid(B, 22, 7, (u, v) => { const a = u * TAU, w = v * TAU, t = 0.0062 + 0.004 * puffy, p = U(a, 1); return [p[0] * (1 + Math.cos(w) * t * 18), p[1] + Math.sin(w) * t, (p[2] - oz) * (1 + Math.cos(w) * t * 18) + oz]; }, { wrap: true, pal: S.two ? C.shoe2 : C.shoe, shine: sh });
     if (P.l < 0.9 || P.cuff) b.put(cyl(0.039, 0.041, 0.05, 18, true), B, S.sock || S.split ? C.shoe : C.white, { at: [0, topY + 0.004, oz], flag: F.knit });
     if (S.wave) for (const q of [-1, 1]) { const P0 = [[-0.62, 0.3], [-0.3, 0.62], [0.06, 0.34], [0.42, 0.58], [0.8, 0.42], [1.02, 0.5]].map(([d, v]) => { const p = U(q > 0 ? d : PI - d, v); return [p[0] + q * 0.0012, p[1], p[2]]; }); b.rope(B, P0, (k) => 0.0105 * (1 - 0.72 * k), C.shoe2, { n: 26, seg: 6, flat: 0.45, mid: [0, -0.02, 0.02], shine: sh }); }
-    if (S.heel) b.put(cyl(0.026, 0.03, 0.02, 16), B, C.sole, { at: [0, y0 - 0.004, zc - L0 + 0.034] });
+    if (S.heel) b.put(cyl(0.026, 0.03, 0.02, 16), B, C.sole, { at: [0, y0 + 0.0102, zc - L0 + 0.034] });
     if (S.split) { for (let r = 0; r < 4; r++) { const p = U(PI, 0.5 + r * 0.14), q = U(0, 0.5 + r * 0.14), h = i ? q : p; b.put(rbox(0.003, 0.004, 0.013, 0.001), B, C.steel, { at: [h[0] + Math.sign(h[0]) * 0.002, h[1], h[2]], shine: 0.7 }); } }
     if (S.sock || S.split) continue;
     if (S.stripe === 1) for (const q of [-1, 1]) for (const d of [-0.16, 0.16]) { const a0 = q > 0 ? d - 0.05 : PI - d + 0.05, P0 = [0.12, 0.35, 0.6].map((v, h) => { const p = U(a0 + (q > 0 ? 1 : -1) * h * 0.13, v); return [p[0] + q * 0.0008, p[1], p[2]]; }); b.rope(B, P0, 0.0052, C.shoe2, { n: 6, seg: 6, flat: 0.5, mid: [0, -0.02, 0.02] }); }

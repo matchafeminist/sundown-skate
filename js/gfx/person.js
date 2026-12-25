@@ -9,6 +9,7 @@ import { HATS, HATS_N, FACES, fitFor } from './hats.js';
 import { TOPS, PANTS, SHOES, EXTRAS, sewTop, sewPants, sewShoes, hidesShoe, matOf, pmatOf } from './clothes.js';
 import { paintPrints, S as PS } from './prints.js';
 import { camoTex } from './gator.js';
+import { SKULL, EYESHADER, NOSES, faceU, setFace } from './face.js';
 import { hang, inVersion, VER } from './versions.js';
 import { JOINTS } from '../skate/pose.js';
 
@@ -25,8 +26,8 @@ export { TOPS, PANTS, SHOES };
 function tailor(o) {
   const b = new Parts(), T = worn(o, 'top'), P = worn(o, 'pants'), S = worn(o, 'shoes'), H = worn(o, 'hat'), up = T.hood === 2, hat = up && o.hat !== 'phones' && (T.face || !['cap', 'snap', 'trucker', 'camp', 'valcap', 'otterhat', 'dealfive'].includes(o.hat)) ? HATS.none : H;
   // head
-  b.put(ball(0.2, 34, 26), HEAD, C.skin, { flag: F.face, bend: headBend }); if (hat.fit !== 'hood') for (const s of [-1, 1]) b.put(ball(0.038, 12, 10), HEAD, C.skin, { at: [s * 0.192, -0.02, -0.004], s: [0.55, 1.05, 0.85], flag: F.nose });
-  b.put(ball(0.02, 12, 9), HEAD, C.skin, { at: [0, -0.043, 0.194], s: [1.15, 0.85, 0.9], flag: F.nose }); b.put(cyl(0.05, 0.057, 0.15, 18, true), CHEST, C.skin, { at: [0, 0.03, 0.004], r: [-0.05, 0, 0] });
+  b.put(ball(0.2, 48, 36), HEAD, C.skin, { flag: F.face, bend: headBend }); if (hat.fit !== 'hood') for (const s of [-1, 1]) b.put(ball(0.038, 12, 10), HEAD, C.skin, { at: [s * 0.192, -0.02, -0.004], s: [0.55, 1.05, 0.85], flag: F.nose });
+  const nose = NOSES[o.nose] || NOSES.button, ns = nose.s; b.put(ball(0.02, 16, 12), HEAD, C.skin, { at: [0, -0.043 + (nose.y || 0), 0.194], s: [1.15 * ns[0], 0.85 * ns[1], 0.9 * ns[2]], flag: F.nose }); b.put(cyl(0.05, 0.057, 0.15, 18, true), CHEST, C.skin, { at: [0, 0.03, 0.004], r: [-0.05, 0, 0] });
   // hair, pressed flat where the hat sits
   b.fit = fitFor(up ? 'hood' : hat.fit); (HAIR[o.hair] || HAIR.short)(b, !!(b.fit && !['band', 'phones'].includes(hat.fit))); b.fit = null;
   if (hat.f && !(up && hat !== HATS.phones)) hat.f(b); const L = FACES[o.face]; if (L && L.f) L.f(b);
@@ -36,14 +37,14 @@ function tailor(o) {
 
 // ---- drawing --------------------------------------------------------------------------------------------
 const SKIN = `
-attribute vec4 aK; uniform vec4 uJ[${JOINTS}]; uniform float uWide, uHip;
+attribute vec4 aK; uniform vec4 uJ[${JOINTS}]; uniform float uWide, uHip; ${SKULL}
 vec3 turn(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 vec3 far(vec3 P, vec3 A, vec3 B, float r0, float r1) { vec3 d = B - A; float s = clamp(dot(P - A, d) / max(dot(d, d), 1e-6), 0., 1.), r = mix(r0, r1, smoothstep(0., .4, s)); vec3 o = P - A - d * s; float l = length(o); return l < r && l > 1e-5 ? P + o * (r / l - 1.) : P; }
 void body(out vec3 P, out vec3 N) {
-  int b = int(aK.x + .5);
+  int b = int(aK.x + .5); vec3 X = position, Y = normal; if (uHdB.w > .5 && (b == 1 || b == 13)) skullN(X, Y);
   // hair and capes: stiff at the top, swinging at the bottom
-  if (b >= 13) { int k = b == 13 ? 2 : 14; vec4 a = uJ[k], q = uJ[k + 1], sw = uJ[13]; float w = b == 13 ? smoothstep(.05, -.22, position.y) : 1.3 * smoothstep(-.05, -.5, position.y); vec4 m = normalize(vec4(sw.xyz * w, 1.)); P = a.xyz + turn(q, turn(m, position)); N = turn(q, turn(m, normal)); if (b == 14 && position.y < -.03) { P = far(P, uJ[36].xyz, uJ[37].xyz, .138, .138); P = far(P, uJ[37].xyz, uJ[38].xyz, .138, .138); } return; }
-  if (b < 8) { vec4 a = uJ[b * 2], q = uJ[b * 2 + 1]; P = a.xyz + turn(q, position); N = turn(q, normal); return; }
+  if (b >= 13) { int k = b == 13 ? 2 : 14; vec4 a = uJ[k], q = uJ[k + 1], sw = uJ[13]; float w = b == 13 ? smoothstep(.05, -.22, position.y) : 1.3 * smoothstep(-.05, -.5, position.y); vec4 m = normalize(vec4(sw.xyz * w, 1.)); P = a.xyz + turn(q, turn(m, X)); N = turn(q, turn(m, Y)); if (b == 14 && position.y < -.03) { P = far(P, uJ[36].xyz, uJ[37].xyz, .138, .138); P = far(P, uJ[37].xyz, uJ[38].xyz, .138, .138); } return; }
+  if (b < 8) { vec4 a = uJ[b * 2], q = uJ[b * 2 + 1]; P = a.xyz + turn(q, X); N = turn(q, Y); return; }
   int i = 16 + (b - 8) * 5; vec3 A = uJ[i].xyz, B = uJ[i + 1].xyz, C = uJ[i + 2].xyz; float t = position.z, u = t * 2., e = .42; vec3 c, g;
   if (u < 1. - e) { c = mix(A, B, u); g = B - A; } else if (u > 1. + e) { c = mix(B, C, u - 1.); g = C - B; } else { float w = (u - 1. + e) / (2. * e); vec3 p = mix(A, B, 1. - e), q = mix(B, C, e); c = mix(mix(p, B, w), mix(B, q, w), w); g = mix(normalize(B - p), normalize(q - B), w); }
   g = normalize(g); vec3 s = mix(uJ[i + 3].xyz, uJ[i + 4].xyz, clamp(t, 0., 1.)); s = normalize(s - g * dot(s, g)); vec3 o = cross(g, s); float w = b == 12 ? uWide : mix(1., uWide, .7); P = c + (s * position.x + o * position.y) * w; N = normalize(s * normal.x + o * normal.y + g * normal.z);
@@ -56,12 +57,11 @@ const FRAG = `
 varying vec3 vP, vN, vL; flat varying vec4 vK; ${LIGHT}
 uniform vec3 uPal[19]; uniform vec4 uFace, uTop, uMat, uLeg, uArtS, uArtP, uHalf, uSpl; uniform float uPls, uSho; uniform sampler2D uArt, uCamo; uniform vec2 uLook; uniform float uFlash, uGhost;
 float band(float d, float w) { return 1. - smoothstep(-w, w, d); }
+float hump(float x) { return exp(-x * x); }
+${EYESHADER}
 vec3 faceOn(vec3 c, vec3 q) {
   if (q.z < 0.) return c; vec2 a = vec2(atan(q.x, q.z), asin(clamp(q.y / .98, -1., 1.))); float w = fwidth(a.y) + .004; vec2 m = vec2(abs(a.x), a.y);
-  c = mix(c, c * vec3(1.12, .7, .62), .55 * (1. - smoothstep(.02, .17, length((m - vec2(.66, -.27)) * vec2(1., 1.35)))));
-  vec2 e = m - vec2(.37, -.035); e.x -= uLook.x * .05 * sign(a.x); e.y -= uLook.y * .05; float h = mix(.155, .014, uFace.x), d = length(e / vec2(.082, h)) - 1.; c = mix(c, uPal[13], band(d * min(.08, h), w * .8));
-  if (uFace.x < .5) { vec2 k = vec2(a.x, a.y) - vec2(.37 * sign(a.x) - .028, .025) - uLook * .05; c = mix(c, vec3(1.), band(length(k) - .027, w)); }
-  vec2 r = m - vec2(.38, .2 + uFace.y * .03); r.y -= (r.x) * uFace.w * .55; r.y += r.x * r.x * 1.4; c = mix(c, uPal[1] * .55, band(max(abs(r.x) - .1, abs(r.y) - .02), w * .9));
+  c = cheeksOn(c, a, m, w); c = eyeOn(c, a, m, w); c = browOn(c, a, m, w);
   float o = uFace.z, x = a.x / .165, y = a.y + .365 + uFace.y * .085 * (1. - x * x) - .03 * uFace.y; if (o > .03) { float z = length(vec2(a.x / .095, (a.y + .385) / (.03 + .1 * o))) - 1.; c = mix(c, vec3(.16, .02, .03), band(z * .06, w)); c = mix(c, vec3(.75, .2, .2), band(z * .06, w) * step(a.y, -.4 - .03 * o)); } else c = mix(c, vec3(.2, .05, .05), band(max(abs(y) - .0135, abs(a.x) - .165), w * .8));
   return c;
 }
@@ -166,14 +166,14 @@ const depthFrag = 'void main() { gl_FragColor = vec4(1.); }';
 const INK = new THREE.Color();
 export class Person {
   constructor(stage, look) {
-    this.stage = stage; this.u = { ...U, uJ: { value: new Float32Array(JOINTS * 4) }, uPal: { value: Array.from({ length: 19 }, () => new THREE.Color('#888')) }, uFace: { value: new THREE.Vector4(0, 0.6, 0, 0) }, uTop: { value: new THREE.Vector4() }, uMat: { value: new THREE.Vector4() }, uLeg: { value: new THREE.Vector4() }, uArtS: { value: new THREE.Vector4() }, uArtP: { value: new THREE.Vector4() }, uHalf: { value: new THREE.Vector4() }, uSpl: { value: new THREE.Vector4() }, uPls: { value: 0 }, uSho: { value: 0 }, uCamo: { value: camoTex() }, uArt: { value: null }, uHip: { value: 1 }, uLook: { value: new THREE.Vector2() }, uFlash: { value: 0 }, uGhost: { value: 0 }, uWide: { value: 1 } };
+    this.stage = stage; this.u = { ...U, uJ: { value: new Float32Array(JOINTS * 4) }, uPal: { value: Array.from({ length: 19 }, () => new THREE.Color('#888')) }, uFace: { value: new THREE.Vector4(0, 0.6, 0, 0) }, uTop: { value: new THREE.Vector4() }, uMat: { value: new THREE.Vector4() }, uLeg: { value: new THREE.Vector4() }, uArtS: { value: new THREE.Vector4() }, uArtP: { value: new THREE.Vector4() }, uHalf: { value: new THREE.Vector4() }, uSpl: { value: new THREE.Vector4() }, uPls: { value: 0 }, uSho: { value: 0 }, uCamo: { value: camoTex() }, uArt: { value: null }, uHip: { value: 1 }, uLook: { value: new THREE.Vector2() }, uFlash: { value: 0 }, uGhost: { value: 0 }, uWide: { value: 1 }, ...faceU() };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG }); this.dep = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: `uniform mat4 uDyM; ${SKIN} void main() { vec3 p, n; body(p, n); gl_Position = uDyM * vec4(p, 1.); }`, fragmentShader: depthFrag, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); this.cast = new THREE.Mesh(this.mesh.geometry, this.dep); this.mesh.frustumCulled = this.cast.frustumCulled = false; stage.scene.add(this.mesh); stage.casters.add(this.cast); this.key = ''; this.wear(look);
   }
   // look = what the closet saves
   wear(o) {
-    const T = worn(o, 'top'), L = worn(o, 'pants'), H = worn(o, 'hat'), K = worn(o, 'shoes'), key = [o.top, o.pants, o.shoes, o.hat, o.hair, o.face, o.extra, o.gloves ? 1 : 0, T.shine || 0, K.shine || 0].join(); if (key !== this.key) { this.key = key; this.mesh.geometry.dispose(); this.mesh.geometry = this.cast.geometry = tailor(o); }
-    const P = this.u.uPal.value, S = (i, c) => P[i].set(c || '#888888'), Q = (v, c, w) => { INK.set(c || '#000000'); v.set(INK.r, INK.g, INK.b, w); }; S(0, o.skin); S(1, o.hairC); S(2, o.topC); S(3, o.top2C); S(4, o.pantsC); S(5, o.pants2C || o.pantsC); S(6, o.shoeC); S(7, o.soleC || '#f6efe4'); S(8, o.hatC); S(9, o.hat2C); S(10, '#1c1822'); S(11, o.extraC || '#e99e54'); S(12, '#f7f1e8'); S(13, '#17121c'); S(14, '#c9c4d2'); S(15, '#f0c24a'); S(16, (K.c && K.c[2]) || o.soleC || '#f7f1e8'); S(17, '#b9793f'); S(18, o.faceC || o.extraC);
+    const T = worn(o, 'top'), L = worn(o, 'pants'), H = worn(o, 'hat'), K = worn(o, 'shoes'), key = [o.top, o.pants, o.shoes, o.hat, o.hair, o.face, o.extra, o.nose || '', o.gloves ? 1 : 0, T.shine || 0, K.shine || 0].join(); if (key !== this.key) { this.key = key; this.mesh.geometry.dispose(); this.mesh.geometry = this.cast.geometry = tailor(o); }
+    setFace(this.u, o); const P = this.u.uPal.value, S = (i, c) => P[i].set(c || '#888888'), Q = (v, c, w) => { INK.set(c || '#000000'); v.set(INK.r, INK.g, INK.b, w); }; S(0, o.skin); S(1, o.hairC); S(2, o.topC); S(3, o.top2C); S(4, o.pantsC); S(5, o.pants2C || o.pantsC); S(6, o.shoeC); S(7, o.soleC || '#f6efe4'); S(8, o.hatC); S(9, o.hat2C); S(10, '#1c1822'); S(11, o.extraC || '#e99e54'); S(12, '#f7f1e8'); S(13, '#17121c'); S(14, '#c9c4d2'); S(15, '#f0c24a'); S(16, (K.c && K.c[2]) || o.soleC || '#f7f1e8'); S(17, '#b9793f'); S(18, o.faceC || o.extraC);
     const art = T.art || ['', ''], at = T.at || [0, 0], own = !!T.art; this.u.uTop.value.set(o.pat || T.pat || 0, own ? 0 : o.pic || 0, 0.082, T.open ? 1 : 0); this.u.uMat.value.set(matOf(T), T.wash || 0, o.top === 'tank' ? 1 : 0, T.arms || 0); this.u.uLeg.value.set(pmatOf(L), L.side || 0, L.rip || 0, L.wash || 0); Q(this.u.uHalf.value, T.half, T.half ? 1 : 0); Q(this.u.uSpl.value, K.ink, K.spl || 0); this.u.uPls.value = L.spl || 0; this.u.uSho.value = K.logo ? 1 : 0; this.u.uHip.value = L.w; this.u.uWide.value = [0.92, 1, 1.13][o.size ?? 1] || 1;
     this.u.uArtS.value.set(art[0] ? T.as[0] : 0, art[1] ? T.as[1] : 0, H.logo ? H.ls || 0.05 : 0, H.ly || 0.137); this.u.uArtP.value.set(at[0], at[1], at[2] || 0.02, 0); this.print([[art[0], o.top2C, o.topC], [art[1], o.top2C, o.topC], [H.logo || '', o.hat2C, o.hatC], [K.logo || '', (K.c && K.c[2]) || '#f7f1e8', o.shoeC]]);
   }
