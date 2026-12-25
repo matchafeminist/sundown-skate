@@ -60,6 +60,9 @@ export class Shop {
   price(k, v) { const g = good(k, v); return !g ? 0 : this.rack().includes(g) ? Math.round((g.p * (1 - OFF)) / 10) * 10 : g.p; }
   buy(k, v, i = 0) { const p = this.price(k, v), d = this.save.d; if (this.has(k, v, i)) return true; if (d.coins < p) return false; d.coins -= p; d.own[k + ':' + v] = [...this.mine(k, v), i].sort((a, b) => a - b); this.save.put(); return true; }
 
+  // A present: it is yours without paying
+  give(k, v, i = 0) { if (!good(k, v) || this.has(k, v, i)) return false; this.save.d.own[k + ':' + v] = [...this.mine(k, v), i].sort((a, b) => a - b); this.save.put(); return true; }
+
   // ---- earning
   earn(n) { n = Math.round(n); if (!(n > 0)) return 0; const d = this.save.d; d.coins = Math.min(999999, d.coins + n); this.save.soon(); this.on('coins', { n, all: d.coins }); return n; }
   line(total) { return total < PAY.lineMin ? 0 : this.earn(Math.min(PAY.lineMax, total / PAY.line)); }
