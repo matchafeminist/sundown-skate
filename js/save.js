@@ -2,6 +2,7 @@
 import { WEAR } from './gfx/person.js';
 import { VER, VERSIONS, OLD, coat } from './gfx/versions.js';
 import { good, backPay } from './game/shop.js';
+import { FACE0, cleanFace } from './gfx/face.js';
 import { DECKS } from './gfx/decks.js';
 import { SHAPES } from './gfx/board.js';
 import { cleanName } from './names.js';
@@ -13,7 +14,7 @@ const FIRST = LOOKS[0], START = ['sun', 'waves', 'check', 'flame', 'drip', 'peak
 
 // Looks also come from friends, so only known words and real colors get through.
 export function cleanLook(o) {
-  const L = { ...FIRST }; delete L.n; if (!o || typeof o !== 'object') return L;
+  const L = { ...FIRST, ...FACE0 }; delete L.n; if (!o || typeof o !== 'object') return L; Object.assign(L, cleanFace(o));
   // things that became a version of something else
   for (const k in OLD) { const m = OLD[k][o[k]]; if (m) o = { ...o, [k]: m[0], ...coat(k, m[0], m[1]) }; }
   for (const k of Object.keys(WEAR)) if (WEAR[k].includes(o[k])) L[k] = o[k];
