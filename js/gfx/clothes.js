@@ -75,7 +75,7 @@ export const TOPS = {
   moto: { n: 'Leather jacket', b: 'nitebus', p: 900, sl: 0.95, w: 1.09, neck: 'moto', mat: 'leather', zip: 2, band: 1, hem: 0.05, shine: 0.55 },
   // ballhog: looks normal, but the people who know, know
   hogtee: { n: 'Hogball tee', b: 'hog', p: 220, sl: 0.5, w: 1.1, mono: 1, art: ['hogtee', ''], as: [0.158, 0.05], at: [0, -0.016] },
-  blassic: { n: 'Blassic tee', b: 'hog', p: 200, sl: 0.5, w: 1.1, mono: 1, wash: 2, art: ['blassic', 'hogback'], as: [0.14, 0.125], at: [0, 0.006] },
+  blassic: { n: 'Blassic archive tee', b: 'hog', p: 200, sl: 0.5, w: 1.1, mono: 1, wash: 2, art: ['blassic', 'hogback'], as: [0.14, 0.125], at: [0, 0.006] },
   hoghood: { n: 'No pass hoodie', b: 'hog', p: 420, sl: 0.96, w: 1.16, mono: 1, hood: 1, rib: 1, pouch: 1, wash: 0.6, art: ['hogsmall', 'hogback'], as: [0.094, 0.112], at: [0, -0.012, -0.045] },
   hogjersey: { n: 'Retro band jersey', b: 'hog', p: 360, sl: 0.54, w: 1.1, neck: 'v', trim: 1, mat: 'satin', pat: 16, art: ['hogband', 'hogten'], as: [0.15, 0.115], at: [0, -0.019, -0.008] },
   hommiesweat: { n: 'University sweatshirt', b: 'hommie', p: 420, sl: 0.97, w: 1.04, rib: 1, mono: 1, wash: 0.7, art: ['hommie', ''], as: [0.142, 0.05], at: [0, -0.002] },
