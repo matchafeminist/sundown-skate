@@ -3,7 +3,7 @@
 import { V, Q, clamp, damp, PI } from '../util.js';
 
 // Sizes of the little people, in meters. The drawing code uses them too.
-export const BODY = { deck: 0.115, thigh: 0.265, shin: 0.265, foot: 0.055, hip: 0.085, spine: 0.4, shoulder: 0.152, arm: 0.2, fore: 0.2, head: 0.2, stand: 0.68 };
+export const BODY = { deck: 0.115, thigh: 0.265, shin: 0.265, foot: 0.064, hip: 0.085, spine: 0.4, shoulder: 0.152, arm: 0.2, fore: 0.2, head: 0.2, stand: 0.68 };
 const B = BODY;
 export const PT = { head: 0, neck: 1, hips: 2, elbowL: 3, handL: 4, elbowR: 5, handR: 6, kneeL: 7, footL: 8, kneeR: 9, footR: 10 };
 const STICKS = [[0, 1, B.head], [1, 2, B.spine], [1, 3, B.arm + 0.1], [3, 4, B.fore], [1, 5, B.arm + 0.1], [5, 6, B.fore], [2, 7, B.thigh + 0.04], [7, 8, B.shin], [2, 9, B.thigh + 0.04], [9, 10, B.shin]];

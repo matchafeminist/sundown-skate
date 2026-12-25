@@ -6,7 +6,7 @@ import { FLIPS, GRABS, GRINDS, LIPS } from './tricks.js';
 import { BODY as B, PT } from './doll.js';
 import { body } from '../hoops/body.js';
 
-const UP = [0, 1, 0], MID = 0.09; // MID: middle of the deck above the wheels' lowest point
+const UP = [0, 1, 0], SOLE = [B.foot, -0.1, 0.158] /* the bottom of a shoe, seen from the ankle: how far down, the heel, the toes */, MID = 0.09; // MID: middle of the deck above the wheels' lowest point
 const ease = (s) => 1 - Math.pow(1 - clamp(s), 1.25);
 // J holds everything the drawing code needs: 8 stiff parts (place, size, turn) and 5 bendy ones (3 points, 2 side ways).
 export const PARTS = { hips: 0, head: 1, handL: 2, handR: 3, footL: 4, footR: 5, tail: 6, chest: 7 }, LIMBS = { armL: 0, armR: 1, legL: 2, legR: 3, body: 4 }, JOINTS = 41;
@@ -190,6 +190,8 @@ export class Pose {
       this.ball = o.ball; gaze = o.look || BB.look || gaze; }
     // no jumps between two kinds of moving: the old legs melt into the new ones
     const key = F.climb ? 10 + F.climb.kind : F.ladder ? 2 : F.roll >= 0 ? 4 : F.on ? 1 : 3, rel = (a) => V.sub(a, p); if (key !== this.fk) { this.f0 = this.blend > 0 ? null : this.f1; this.fb = 0.13; this.fk = key; } if (this.fb > 0 && this.f0) { const w = smooth(0, 1, 1 - this.fb / 0.13), o = this.f0; H = V.add(p, V.lerp(o.H, rel(H), w)); bu = V.norm(V.lerp(o.bu, bu, w)); for (const i of [0, 1]) { foot[i] = V.add(p, V.lerp(o.foot[i], rel(foot[i]), w)); const t = V.norm(V.lerp(o.t[i], turnF[i][1], w)); turnF[i] = [V.norm(V.flat(turnF[i][0], t)), t]; } this.fb -= dt; } this.f1 = { H: rel(H), bu, foot: foot.map(rel), t: turnF.map((q) => q[1]) };
+    // no shoe goes into the ground: a foot that tilts is lifted until its heel and toes are on top of it
+    if (F.on && !F.climb && !F.ladder && !(F.roll >= 0)) for (const i of [0, 1]) { const [n, t] = turnF[i], low = foot[i][1] - p[1] - SOLE[0] * n[1] + Math.min(SOLE[1] * t[1], SOLE[2] * t[1]); if (low < 0.001) foot[i] = V.mad(foot[i], UP, 0.001 - low); }
     k.bend = F.climb || F.roll >= 0 ? damp(k.bend, bend, 26, dt) : damp(k.bend, bend, 12, dt); if (em) this.emote(em, hands, car);
     // hips and shoulders turn against each other
     const hy = Math.cos(ph) * 0.15 * mv * (F.climb ? 0 : 1), X = V.norm(V.mad(x, z, hy)), Zh = tumble ? Z : V.norm(V.cross(X, UP)), Zc0 = tumble ? Z : V.norm(V.mad(z, x, Math.cos(ph) * 0.16 * mv)); if (F.climb) bu = V.norm(bu);
