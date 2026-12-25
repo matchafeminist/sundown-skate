@@ -29,7 +29,7 @@ Things to do:
 - **28 golden wheels** hidden in odd places. Get off your board and climb if you can not reach one.
 - **A closet** with clothes, hair, hats and 26 board designs. A lot of it is free from the start.
 - **Your own face:** 8 face shapes, cheeks from full to very hollow, 10 eye shapes, any eye color, pupils, lashes, eyebrows and more. All free.
-- **Sundown Supply, the shop:** 102 designer and streetwear things from 10 made-up brands, in 565 colorways, and 11 finished looks you can try on with one tap. Designer brands cost more than streetwear, and every colorway is sold on its own. You pay with coins, and you get coins for good lines, challenges, races, golden wheels and new tricks. Six things are cheaper every day. The shop is in the main menu, in the closet, and on both maps (press G at the counter).
+- **Sundown Supply, the shop:** 129 designer and streetwear things from 14 made-up brands, in 708 colorways, and 15 finished looks you can try on with one tap. Designer brands cost more than streetwear, and every colorway is sold on its own. You pay with coins, and you get coins for good lines, challenges, races, golden wheels and new tricks. Six things are cheaper every day. The shop is in the main menu, in the closet, and on both maps (press G at the counter).
 - **Basketball:** two full-length courts on each map, far apart, each with its own look. Shoot around on your own, or play 1v1 and 2v2.
 - **Replays:** slow down your last trick, move the camera, save a picture or a clip.
 - **8 calm songs.** Skip to the next one, or stay on the one you like.
@@ -250,6 +250,7 @@ How skating feels is in `js/config.js`. Change a number, refresh, and try it. Go
 | `js/game/shop.js` | What things cost, and what gives you coins |
 | `js/gfx/face.js` | Face shapes, cheeks, noses, eyes, eye colors and eyebrows |
 | `js/gfx/clothes.js`, `hats.js`, `hair.js`, `prints.js` | All the clothes, brands, hats, hair and prints |
+| `js/gfx/hog.js` | The pictures of the ballhog brands: the boar, the torn poster, the portrait |
 | `js/gfx/gator.js` | The gator of GATOR: its head, its letters and its camo |
 | `js/world/court.js` | How the four basketball courts look |
 | `js/load.js` | The loading screen and its bar |
